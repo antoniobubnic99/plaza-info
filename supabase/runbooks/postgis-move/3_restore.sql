@@ -29,6 +29,11 @@ do $$
 declare v_def text; v_anon boolean; v_auth boolean;
 begin
   select body into v_def from _pgmove.saved where kind = 'near_def';
+  -- SQL funkcija se validira sa SVOJIM search_pathom, pa mora odmah vidjeti `extensions`
+  v_def := replace(v_def, 'SET search_path TO ''public''', 'SET search_path TO ''public'', ''extensions''');
+  if v_def not like '%''extensions''%' then
+    raise exception 'search_path u definiciji beaches_near nije prepoznat — prekid';
+  end if;
   execute v_def;
   select body::boolean into v_anon from _pgmove.saved where kind = 'near_anon';
   select body::boolean into v_auth from _pgmove.saved where kind = 'near_auth';
