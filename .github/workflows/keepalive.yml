@@ -16,8 +16,10 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    # 05:23 UTC svaki dan (izvan vrha sata gdje GitHub najviše kasni)
+    # Dva puta dnevno: GitHub zna preskočiti zakazane run-ove (7.-10.11.2026. nisu
+    # se izvršili), pa jedan preskok ne smije značiti pauzu projekta.
     - cron: '23 5 * * *'
+    - cron: '47 17 * * *'
   workflow_dispatch: {}
 
 concurrency:
