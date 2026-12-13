@@ -99,6 +99,7 @@ export default async function PrivacyPage({
           <ul className="mt-3 list-disc space-y-2 pl-5">
             <li>{t('sharingSupabase')}</li>
             <li>{t('sharingVercel')}</li>
+            <li>{t('sharingPosthog')}</li>
             <li>{t('sharingGoogle')}</li>
             <li>{t('sharingMaps')}</li>
           </ul>
