@@ -31,5 +31,5 @@ export const config = {
   // Preskoči API rute, `/auth/*` (OAuth callback NE smije dobiti locale prefiks —
   // next-intl bi ga preusmjerio na `/hr/auth/callback`, gdje rute nema), Next
   // interne i statične datoteke.
-  matcher: '/((?!api|auth|_next|_vercel|.*\\..*).*)',
+  matcher: '/((?!api|auth|ingest|_next|_vercel|.*\\..*).*)',
 };
