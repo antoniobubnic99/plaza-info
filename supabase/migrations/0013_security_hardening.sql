@@ -22,7 +22,7 @@
 -- ── 1. search_path na funkcije koje su ga imale mutable ────────────────────────
 create or replace function public.set_updated_at()
 returns trigger language plpgsql
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   new.updated_at = now();
@@ -51,7 +51,7 @@ returns table (
   distance_m double precision
 )
 language sql stable
-set search_path = public
+set search_path = public, extensions
 as $$
   select
     b.id, b.slug, b.name_hr, b.name_en,
@@ -72,7 +72,7 @@ $$;
 create or replace function public.apply_beach_submission(p_id uuid)
 returns uuid
 language plpgsql security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   s beach_submissions;
@@ -189,7 +189,7 @@ create or replace function public.upsert_beach(
 ) returns uuid
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_id uuid;
