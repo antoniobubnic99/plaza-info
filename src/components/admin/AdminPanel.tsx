@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { contentLang, intlLocale } from '@/i18n/locales';
 import {
   ADMIN_TOKEN_KEY,
   fetchPending,
@@ -49,9 +50,9 @@ export default function AdminPanel({ locale }: { locale: string }) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const fmt = (iso: string) =>
-    new Date(iso).toLocaleString(locale === 'hr' ? 'hr-HR' : 'en-GB');
+    new Date(iso).toLocaleString(intlLocale(locale));
   const beachLabel = (b: { name_hr: string; name_en: string } | null) =>
-    (b && (locale === 'en' ? b.name_en : b.name_hr)) || t('unknownBeach');
+    (b && (contentLang(locale) === 'en' ? b.name_en || b.name_hr : b.name_hr)) || t('unknownBeach');
 
   // Učitaj token iz localStorage na mountu. Mora ići kroz effect (ne lazy initializer)
   // da SSR (token=null) i prvi klijentski render budu isti — inače hydration mismatch.
@@ -320,9 +321,9 @@ function SubmissionCard({
   // PostgREST relaciju vraća kao objekt; supabase-js je tipizira kao niz — pokrij oba.
   const beachRel = Array.isArray(s.beach) ? s.beach[0] ?? null : s.beach;
   const isParking = s.kind === 'parking';
-  const name = isParking ? beachLabel(beachRel) : locale === 'en' ? s.name_en || s.name_hr : s.name_hr;
+  const name = isParking ? beachLabel(beachRel) : contentLang(locale) === 'en' ? s.name_en || s.name_hr : s.name_hr;
   const place = [s.municipality, s.region].filter(Boolean).join(', ') || null;
-  const description = locale === 'en' ? s.description_en : s.description_hr;
+  const description = contentLang(locale) === 'en' ? s.description_en : s.description_hr;
   const activeAmenities = Object.entries(s.amenities ?? {})
     .filter(([, v]) => v)
     .map(([k]) => k);

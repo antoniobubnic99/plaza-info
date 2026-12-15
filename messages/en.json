@@ -5,7 +5,8 @@
   },
   "Nav": {
     "map": "Map",
-    "favorites": "Favorites"
+    "favorites": "Favorites",
+    "language": "Language"
   },
   "Home": {
     "title": "PlažaInfo",
@@ -86,8 +87,8 @@
     "directionsParking": "Directions to parking",
     "addParking": "Add parking",
     "fixParking": "Fix parking",
-    "metaDescription": "{name} — {surface} beach in {place}. Check sea water quality, live crowd levels and directions on PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface} beach on the Adriatic. Check sea water quality, live crowd levels and directions on PlažaInfo."
+    "metaDescription": "{name} — {surface, select, sand {sandy beach} pebble {pebble beach} rock {rocky beach} concrete {concrete beach} other {beach}} in {place}. Check sea water quality, live crowd levels and directions on PlažaInfo.",
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {sandy beach} pebble {pebble beach} rock {rocky beach} concrete {concrete beach} other {beach}} on the Adriatic. Check sea water quality, live crowd levels and directions on PlažaInfo."
   },
   "Amenities": {
     "showers": "Showers",

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import LocaleSwitcher from '@/components/i18n/LocaleSwitcher';
 import {
   beachName,
   PARKING_FEE_STATUSES,
@@ -239,14 +240,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
             >
               {t('submitBeach')}
             </Link>
-            <span className="text-sea-800/40">|</span>
-            <Link href="/" locale="hr" className="hover:underline">
-              HR
-            </Link>
-            <span>·</span>
-            <Link href="/" locale="en" className="hover:underline">
-              EN
-            </Link>
+            <LocaleSwitcher />
           </nav>
         </header>
 

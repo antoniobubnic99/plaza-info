@@ -125,8 +125,8 @@ export function dbToBeach(row: BeachRow): Beach {
   };
 }
 
-/** Naziv plaže po jeziku (EN pada natrag na HR). */
+/** Naziv plaže po jeziku: HR → HR; ostali lokali → EN (pada natrag na HR). */
 export function beachName(beach: Beach, locale: string): string {
-  if (locale === 'en') return beach.nameEn ?? beach.nameHr;
+  if (locale !== 'hr') return beach.nameEn ?? beach.nameHr;
   return beach.nameHr;
 }

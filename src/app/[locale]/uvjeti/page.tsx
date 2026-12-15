@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { intlLocale, languageAlternates } from '@/i18n/locales';
 import { CONTACT_EMAIL, LEGAL_UPDATED, ODBL_URL, OSM_COPYRIGHT_URL } from '@/lib/legal';
 import SiteFooter from '@/components/legal/SiteFooter';
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
     description: t('metaDescription'),
     alternates: {
       canonical: `/${locale}/uvjeti`,
-      languages: { hr: '/hr/uvjeti', en: '/en/uvjeti' },
+      languages: languageAlternates('/uvjeti'),
     },
   };
 }
@@ -37,7 +38,7 @@ export default async function TermsPage({
   const t = await getTranslations({ locale, namespace: 'Terms' });
 
   const updated = new Date(LEGAL_UPDATED).toLocaleDateString(
-    locale === 'hr' ? 'hr-HR' : 'en-GB',
+    intlLocale(locale),
   );
 
   return (

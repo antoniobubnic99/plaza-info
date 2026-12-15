@@ -5,7 +5,8 @@
   },
   "Nav": {
     "map": "Karta",
-    "favorites": "Favoriti"
+    "favorites": "Favoriti",
+    "language": "Jezik"
   },
   "Home": {
     "title": "PlažaInfo",
@@ -86,8 +87,8 @@
     "directionsParking": "Upute do parkinga",
     "addParking": "Dodaj parking",
     "fixParking": "Ispravi parking",
-    "metaDescription": "{name} — {surface} plaža u {place}. Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface} plaža na Jadranu. Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo."
+    "metaDescription": "{name} — {surface, select, sand {pješčana plaža} pebble {šljunčana plaža} rock {stjenovita plaža} concrete {betonirana plaža} other {plaža}} ({place}). Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo.",
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {pješčana plaža} pebble {šljunčana plaža} rock {stjenovita plaža} concrete {betonirana plaža} other {plaža}} na Jadranu. Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo."
   },
   "Amenities": {
     "showers": "Tuševi",

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { intlLocale } from '@/i18n/locales';
 import type { BeachReview } from '@/lib/queries';
 import { submitReview } from '@/lib/reviews';
 import { useAuthUser } from '@/lib/useAuthUser';
@@ -38,7 +39,7 @@ export default function ReviewsSection({ beachId, initialReviews, locale }: Revi
   const { signedIn } = useAuthUser();
 
   const fmt = (iso: string) =>
-    new Date(iso).toLocaleDateString(locale === 'hr' ? 'hr-HR' : 'en-GB');
+    new Date(iso).toLocaleDateString(intlLocale(locale));
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

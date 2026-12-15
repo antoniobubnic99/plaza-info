@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { routing } from '@/i18n/routing';
+import {
+  contentLang,
+  languageAlternates,
+  ogLocale,
+  PRERENDERED_LOCALES,
+} from '@/i18n/locales';
 import {
   getBeachBySlug,
   getBeachHeroPhoto,
@@ -25,7 +30,8 @@ const AMENITY_KEYS = ['showers', 'wc', 'bar', 'loungers', 'lifeguard'] as const;
 
 export async function generateStaticParams() {
   const slugs = await getBeachSlugs();
-  return routing.locales.flatMap((locale) =>
+  // Samo HR i EN u buildu; DE/IT/FR se renderiraju na prvi zahtjev (ISR) — vidi PRERENDERED_LOCALES.
+  return PRERENDERED_LOCALES.flatMap((locale) =>
     slugs.map((slug) => ({ locale, slug })),
   );
 }
@@ -44,13 +50,10 @@ export async function generateMetadata({
   if (!beach) return {};
 
   const t = await getTranslations({ locale, namespace: 'Beach' });
-  const tSurface = await getTranslations({ locale, namespace: 'Surface' });
   const name = beachName(beach, locale);
-  const surface = beach.surfaceType
-    ? tSurface(beach.surfaceType).toLowerCase()
-    : locale === 'hr'
-      ? 'jadranska'
-      : 'seaside';
+  // Ključ podloge ide u ICU `select` u poruci, da svaki jezik složi ispravan oblik
+  // ("pješčana plaža", "Kiesstrand", "spiaggia di ciottoli"…), a ne "pijesak plaža".
+  const surface = beach.surfaceType ?? 'other';
   const place = placeOf(beach);
   const description = place
     ? t('metaDescription', { name, surface, place })
@@ -68,13 +71,13 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: `/${locale}${path}`,
-      languages: { hr: `/hr${path}`, en: `/en${path}` },
+      languages: languageAlternates(path),
     },
     openGraph: {
       title: `${name} — PlažaInfo`,
       description,
       type: 'article',
-      locale: locale === 'hr' ? 'hr_HR' : 'en_US',
+      locale: ogLocale(locale),
       ...(ogImages ? { images: ogImages } : {}),
     },
     ...(heroPhoto
@@ -113,7 +116,8 @@ export default async function BeachPage({
 
   const name = beachName(beach, locale);
   const place = placeOf(beach);
-  const description = locale === 'en' ? beach.descriptionEn : beach.descriptionHr;
+  const description =
+    contentLang(locale) === 'en' ? beach.descriptionEn : beach.descriptionHr;
   const surfaceLabel = beach.surfaceType ? tSurface(beach.surfaceType) : null;
 
   const activeFlags = (['dogs', 'nudist', 'accessible'] as const).filter(
