@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
+import { contentLang, intlLocale } from '@/i18n/locales';
 import { beachName, type Beach, type CrowdLevel } from '@/lib/beaches';
 import { crowdColor, formatDistance, qualityIndex, seaQualityColor } from '@/lib/beachFilters';
 import {
@@ -72,7 +73,8 @@ export default function BeachDetailPanel({
 
   const name = beachName(beach, locale);
   const place = beach.municipality ?? beach.region ?? null;
-  const description = locale === 'en' ? beach.descriptionEn : beach.descriptionHr;
+  const description =
+    contentLang(locale) === 'en' ? beach.descriptionEn : beach.descriptionHr;
   const surfaceLabel = beach.surfaceType ? tSurface(beach.surfaceType) : null;
   // Zamjena za ocjenu dok plaža nema nijednu recenziju (stavka 9). Klijentski račun iz
   // podataka koje već imamo — nema dohvata ni stupca u bazi.
@@ -276,7 +278,7 @@ export default function BeachDetailPanel({
               {tSea('note')}
               {` · ${tSea('sampled', {
                 date: new Date(sea.sampledAt).toLocaleDateString(
-                  locale === 'hr' ? 'hr-HR' : 'en-GB',
+                  intlLocale(locale),
                 ),
               })}`}
             </p>

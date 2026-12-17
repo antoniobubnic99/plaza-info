@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { routing } from '@/i18n/routing';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { verifyToken } from '@/lib/adminAuth';
 
@@ -101,7 +102,7 @@ export async function PATCH(request: Request) {
   }
 
   // Best-effort: osvježi početnu listu (nova plaža / promjena parkinga se odmah vidi).
-  for (const locale of ['hr', 'en']) {
+  for (const locale of routing.locales) {
     revalidatePath(`/${locale}`);
   }
 

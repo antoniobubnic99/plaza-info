@@ -1,9 +1,9 @@
 import { defineRouting } from 'next-intl/routing';
 
-// PlažaInfo je dvojezičan od prvog dana: hrvatski (default) + engleski.
-// Turisti su ~pola publike, pa je EN prvorazredan, ne naknadna misao.
+// PlažaInfo: hrvatski (default) + engleski od prvog dana, a od Faze 6 i njemački,
+// talijanski i francuski — najbrojniji strani gosti na Jadranu.
 export const routing = defineRouting({
-  locales: ['hr', 'en'],
+  locales: ['hr', 'en', 'de', 'it', 'fr'],
   defaultLocale: 'hr',
 });
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { intlLocale, languageAlternates } from '@/i18n/locales';
 import { CONTACT_EMAIL, CONTROLLER_ADDRESS, CONTROLLER_NAME, LEGAL_UPDATED } from '@/lib/legal';
 import SiteFooter from '@/components/legal/SiteFooter';
 
@@ -23,7 +24,7 @@ export async function generateMetadata({
     description: t('metaDescription'),
     alternates: {
       canonical: `/${locale}/privatnost`,
-      languages: { hr: '/hr/privatnost', en: '/en/privatnost' },
+      languages: languageAlternates('/privatnost'),
     },
   };
 }
@@ -38,7 +39,7 @@ export default async function PrivacyPage({
   const t = await getTranslations({ locale, namespace: 'Privacy' });
 
   const updated = new Date(LEGAL_UPDATED).toLocaleDateString(
-    locale === 'hr' ? 'hr-HR' : 'en-GB',
+    intlLocale(locale),
   );
 
   return (

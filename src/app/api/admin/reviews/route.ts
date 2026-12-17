@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { routing } from '@/i18n/routing';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { verifyToken } from '@/lib/adminAuth';
 
@@ -85,7 +86,7 @@ export async function PATCH(request: Request) {
   const beachRel = (data as { beach: { slug: string } | { slug: string }[] | null }).beach;
   const slug = (Array.isArray(beachRel) ? beachRel[0] : beachRel)?.slug;
   if (slug && action === 'approve') {
-    for (const locale of ['hr', 'en']) {
+    for (const locale of routing.locales) {
       revalidatePath(`/${locale}/plaza/${slug}`);
     }
   }
