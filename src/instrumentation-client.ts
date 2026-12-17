@@ -16,6 +16,12 @@ if (key && typeof window !== 'undefined') {
     disable_surveys: true,
   });
   posthog.register({ app: 'plaza-info' });
+  // Vlasnik: jednom otvori stranicu s ?ja=1 (?ja=0 briše) pa se njegove posjete na ploči broje odvojeno
+  try {
+    const q = new URLSearchParams(location.search).get('ja');
+    if (q === '1') localStorage.setItem('ph_ja', '1'); else if (q === '0') localStorage.removeItem('ph_ja');
+    if (localStorage.getItem('ph_ja') === '1') posthog.register({ ja: true });
+  } catch { /* localStorage nedostupan */ }
 }
 
 export default posthog;
