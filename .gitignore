@@ -48,3 +48,6 @@ next-env.d.ts
 
 # interne handoff bilješke razvojnog procesa — ne idu u javni repo
 /docs/internal/
+
+# Strix — nalazi sadrže radne exploite
+/strix_runs/
