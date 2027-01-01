@@ -49,11 +49,11 @@ export default async function TermsPage({
 
       <header className="mt-4">
         <h1 className="text-3xl font-bold tracking-tight text-sea-950">{t('title')}</h1>
-        <p className="mt-1 text-xs text-sea-800/60">{t('updated', { date: updated })}</p>
-        <p className="mt-4 text-sm leading-relaxed text-sea-800/90">{t('intro')}</p>
+        <p className="mt-1 text-xs text-muted">{t('updated', { date: updated })}</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted">{t('intro')}</p>
       </header>
 
-      <div className="mt-8 space-y-8 text-sm leading-relaxed text-sea-800/90">
+      <div className="mt-8 space-y-8 text-sm leading-relaxed text-muted">
         <section aria-labelledby="terms-service">
           <h2 id="terms-service" className="text-lg font-semibold text-sea-950">
             {t('serviceTitle')}

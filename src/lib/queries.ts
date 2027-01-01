@@ -3,8 +3,10 @@ import { supabase } from './supabase';
 import {
   dbToBeach,
   type Beach,
+  type BeachPlace,
   type BeachRow,
   type CrowdLevel,
+  type NearbyKind,
   type SeaAssessment,
 } from './beaches';
 
@@ -23,17 +25,56 @@ export interface SeaQualitySample {
  */
 export async function getBeaches(): Promise<Beach[]> {
   if (!supabase) return [];
-  const { data, error } = await supabase
-    .from('beaches_geo')
-    .select(BEACH_COLUMNS)
-    .order('popularity_score', { ascending: false })
-    .order('name_hr', { ascending: true }); // tie-break: abecedno kad je popularnost jednaka
+  const [{ data, error }, covers] = await Promise.all([
+    supabase
+      .from('beaches_geo')
+      .select(BEACH_COLUMNS)
+      .order('popularity_score', { ascending: false })
+      .order('name_hr', { ascending: true }), // tie-break: abecedno kad je popularnost jednaka
+    getBeachCovers(),
+  ]);
 
   if (error) {
     console.error('[queries] getBeaches:', error.message);
     return [];
   }
-  return (data as BeachRow[]).map(dbToBeach);
+  return (data as BeachRow[]).map((row) => ({
+    ...dbToBeach(row),
+    coverUrl: covers.get(row.id) ?? null,
+  }));
+}
+
+/** PostgREST: tablica/view ne postoji — migracija 0014 još nije pokrenuta, nije greška. */
+const MISSING_RELATION = 'PGRST205';
+
+/** Naslovna fotografija po plaži (view `beach_covers`, 0014). Prazno dok migracije nema. */
+async function getBeachCovers(): Promise<Map<string, string>> {
+  if (!supabase) return new Map();
+  const { data, error } = await supabase.from('beach_covers').select('beach_id, url');
+  if (error) {
+    if (error.code !== MISSING_RELATION) console.error('[queries] getBeachCovers:', error.message);
+    return new Map();
+  }
+  return new Map((data as { beach_id: string; url: string }[]).map((r) => [r.beach_id, r.url]));
+}
+
+/**
+ * Najbliži kafić, restoran, WC i tuš za plažu (tablica `beach_places`, 0014).
+ * Vraća [] kad podataka nema — UI to čita kao „ne znamo", ne kao „nema ničega".
+ */
+export async function getBeachPlaces(beachId: string): Promise<BeachPlace[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('beach_places')
+    .select('kind, name, lat, lng, distance_m')
+    .eq('beach_id', beachId);
+  if (error) {
+    if (error.code !== MISSING_RELATION) console.error('[queries] getBeachPlaces:', error.message);
+    return [];
+  }
+  return (
+    data as { kind: NearbyKind; name: string | null; lat: number; lng: number; distance_m: number }[]
+  ).map(({ distance_m, ...place }) => ({ ...place, distanceM: distance_m }));
 }
 
 // Zajednički skup stupaca za `beaches_geo` (statični podaci + lat/lng).

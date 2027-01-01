@@ -6,6 +6,7 @@ import { beachName, type Beach, type ParkingFeeStatus } from '@/lib/beaches';
 import { formatDistance, parkingFeeColor } from '@/lib/beachFilters';
 import { getParkingPhotos, type BeachPhoto } from '@/lib/queries';
 import OsmAttribution from '@/components/legal/OsmAttribution';
+import Icon from '@/components/ui/Icon';
 import PhotoCredit from './PhotoCredit';
 import PhotoLightbox from './PhotoLightbox';
 import SubmitBeachForm from './SubmitBeachForm';
@@ -34,6 +35,7 @@ export default function ParkingDetailPanel({
   onOpenBeach,
 }: ParkingDetailPanelProps) {
   const t = useTranslations('Parking');
+  const tBeach = useTranslations('Beach');
   const name = beachName(beach, locale);
 
   const [photos, setPhotos] = useState<BeachPhoto[]>([]);
@@ -55,34 +57,26 @@ export default function ParkingDetailPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-white">
-      <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-sea-100 bg-white/95 px-4 py-3 backdrop-blur">
-        <div className="min-w-0">
-          <h2 className="truncate text-lg font-semibold tracking-tight text-sea-950">
-            {t('heading')}
-          </h2>
-          <p className="mt-0.5 truncate text-xs text-sea-800/70">{t('forBeach', { name })}</p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t('close')}
-          className="shrink-0 rounded-full px-2 py-0.5 text-lg leading-none text-sea-800/60 hover:bg-sea-100"
-        >
-          ✕
+      <header className="border-b border-sea-100 px-5 pb-4 pt-3">
+        <button type="button" onClick={onClose} className="btn -ml-2.5 pl-1.5 hover:bg-sea-50">
+          <Icon name="back" />
+          {tBeach('backToMap')}
         </button>
+        <h2 className="mt-1 text-[32px]/[1.12] font-bold">{t('heading')}</h2>
+        <p className="mt-1 text-muted">{t('forBeach', { name })}</p>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
         {/* Naplata — glavna informacija zbog koje se panel i otvara */}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span
-            className="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold text-white"
+            className="inline-flex items-center rounded-xl px-3 py-1.5 font-semibold text-white"
             style={{ background: parkingFeeColor(fee) }}
           >
             {t(`fee_${fee}`)}
           </span>
           {beach.parkingDistanceM != null && (
-            <span className="text-sm text-sea-800/80">
+            <span className="text-sm text-muted">
               {t('distanceValue', {
                 distance: formatDistance(beach.parkingDistanceM / 1000),
               })}
@@ -92,30 +86,30 @@ export default function ParkingDetailPanel({
 
         <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3">
           <div className="flex justify-between gap-4 border-b border-sea-100 pb-2">
-            <dt className="text-sm text-sea-800/70">{t('priceLabel')}</dt>
+            <dt className="text-sm text-muted">{t('priceLabel')}</dt>
             <dd className="text-right text-sm font-medium text-sea-950">
               {beach.parkingPriceText ?? (fee === 'free' ? t('priceFree') : t('priceUnknown'))}
             </dd>
           </div>
           {beach.parkingNote && (
             <div className="flex justify-between gap-4 border-b border-sea-100 pb-2">
-              <dt className="text-sm text-sea-800/70">{t('noteLabel')}</dt>
+              <dt className="text-sm text-muted">{t('noteLabel')}</dt>
               <dd className="text-right text-sm font-medium text-sea-950">{beach.parkingNote}</dd>
             </div>
           )}
         </dl>
 
-        <p className="mt-3 text-xs text-sea-800/60">{t('sourceNote')}</p>
+        <p className="mt-3 text-xs text-muted">{t('sourceNote')}</p>
         {/* ODbL: podaci o parkingu su izvedeni iz OSM-a. */}
         <OsmAttribution className="mt-1" />
 
         {/* Fotografije parkinga (odvojene od galerije plaže — photos.kind) */}
         <section aria-labelledby="parking-photos-heading" className="mt-6">
-          <h3 id="parking-photos-heading" className="text-sm font-semibold text-sea-950">
+          <h3 id="parking-photos-heading" className="text-lg font-bold">
             {t('photosHeading')}
           </h3>
           {photos.length === 0 ? (
-            <p className="mt-2 text-sm text-sea-800/70">{t('photosEmpty')}</p>
+            <p className="mt-2 text-sm text-muted">{t('photosEmpty')}</p>
           ) : (
             <ul className="mt-3 grid grid-cols-2 gap-2">
               {photos.map((p, i) => (
@@ -153,7 +147,7 @@ export default function ParkingDetailPanel({
               href={`https://www.google.com/maps/dir/?api=1&destination=${beach.parkingLat},${beach.parkingLng}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center rounded-full bg-sea-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sea-800"
+              className="btn btn-primary"
             >
               {t('directions')}
             </a>
@@ -161,14 +155,14 @@ export default function ParkingDetailPanel({
           <button
             type="button"
             onClick={onOpenBeach}
-            className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-sea-800 ring-1 ring-sea-200 transition hover:bg-sea-50"
+            className="btn btn-soft"
           >
             {t('openBeach')}
           </button>
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-sea-800 ring-1 ring-sea-200 transition hover:bg-sea-50"
+            className="btn btn-soft"
           >
             {t('fix')}
           </button>
@@ -177,7 +171,7 @@ export default function ParkingDetailPanel({
         {showForm && (
           <section
             aria-label={t('fix')}
-            className="mt-4 rounded-2xl bg-sea-50/60 p-4 ring-1 ring-sea-100"
+            className="mt-4 rounded-2xl bg-sea-50 p-4"
           >
             <SubmitBeachForm
               mode="parking"

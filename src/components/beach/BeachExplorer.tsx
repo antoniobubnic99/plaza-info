@@ -10,24 +10,20 @@ import {
   PARKING_FEE_STATUSES,
   type Beach,
   type CrowdLevel,
-  type SeaAssessment,
-  type SurfaceType,
 } from '@/lib/beaches';
 import {
   CROWD_LEVELS,
   EMPTY_FILTERS,
   computeFilterCoverage,
-  crowdColor,
   filterBeaches,
   filtersFromSearchParams,
   filtersToSearchParams,
+  hasActiveFilters,
   haversineKm,
   parkingFeeColor,
   sortByDistance,
   sortByPopularity,
-  type AmenityFilter,
   type BeachFilterState,
-  type FilterFlag,
 } from '@/lib/beachFilters';
 import { useCrowdLevels } from '@/lib/crowdStore';
 import { locateOnce } from '@/lib/geolocate';
@@ -35,7 +31,11 @@ import { useGeoConsent } from '@/lib/geoConsent';
 import { buildPlaceIndex, suggestPlaces, type PlaceSuggestion } from '@/lib/placeIndex';
 import GeoConsentDialog from '@/components/legal/GeoConsentDialog';
 import SiteFooter from '@/components/legal/SiteFooter';
-import type { MapFocus } from './MapView';
+import CrowdMeter from '@/components/ui/CrowdMeter';
+import Icon from '@/components/ui/Icon';
+import PhotoCredit from './PhotoCredit';
+import SearchBox from './SearchBox';
+import type { MapFocus, MapPlace } from './MapView';
 import FilterBar from './FilterBar';
 import BeachList from './BeachList';
 import BeachDetailPanel from './BeachDetailPanel';
@@ -52,9 +52,14 @@ interface BeachExplorerProps {
   locale: string;
 }
 
-function toggle<T>(list: T[], value: T): T[] {
-  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-}
+const CROWD_TEXT: Record<CrowdLevel, string> = {
+  empty: 'text-crowd-empty',
+  moderate: 'text-crowd-moderate',
+  packed: 'text-crowd-packed',
+};
+
+/** Zračna snimka plaže Ovčice u Splitu (public/hero-plaza.jpg); CC BY traži potpis autora. */
+const HERO = { attribution: 'dronepicr, Wikimedia Commons', license: 'CC BY 2.0' };
 
 export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
   const t = useTranslations('Map');
@@ -74,8 +79,16 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
   // Zadnje razine gužve (za bojanje markera) — dijeljeni izvor, jedan poll na 60 s po klijentu
   // bez obzira na to je li panel otvoren.
   const crowdLevels = useCrowdLevels();
+  // Mjesto uz plažu (kafić, WC…) odabrano u kartici — pokazuje se na velikoj karti.
+  const [place, setPlace] = useState<MapPlace | null>(null);
+  // Mobitel: popis ili karta preko cijelog zaslona. Na računalu su uvijek oboje vidljivi.
+  const [mobileMap, setMobileMap] = useState(false);
   // Središte odabranog mjesta iz pretrage (mjesto/županija) — sidro za sortiranje po blizini.
-  const [placeAnchor, setPlaceAnchor] = useState<{ lat: number; lng: number } | null>(null);
+  const [placeAnchor, setPlaceAnchor] = useState<{
+    lat: number;
+    lng: number;
+    label: string;
+  } | null>(null);
   const hydratedRef = useRef(false);
   // Pristanak prije geolokacije — dijeli ga i forma za prijavu plaže (LocationPicker).
   const geo = useGeoConsent();
@@ -145,7 +158,30 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
     [beaches, selectedId],
   );
 
+  const searching = hasActiveFilters(filters) || nearActive || placeAnchor != null;
+  const listTitle =
+    nearActive && userLocation
+      ? t('listNear')
+      : placeAnchor
+        ? t('listAround', { place: placeAnchor.label })
+        : filters.region
+          ? t('listRegion', { region: filters.region })
+          : searching
+            ? t('listResults')
+            : t('listPopular');
+
+  function closePanel() {
+    setSelectedId(null);
+    setPlace(null);
+  }
+
+  function handleShowPlace(next: MapPlace) {
+    setPlace(next);
+    setFocus({ lng: next.lng, lat: next.lat, zoom: 16, nonce: Date.now() });
+  }
+
   function handleSelect(id: string) {
+    setPlace(null);
     setSelectedId(id);
     setSelectedKind('beach');
     const b = beaches.find((x) => x.id === id);
@@ -156,6 +192,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
   function handleSelectParking(id: string) {
     const b = beaches.find((x) => x.id === id);
     if (!b || b.parkingLat == null || b.parkingLng == null) return;
+    setPlace(null);
     setSelectedId(id);
     setSelectedKind('parking');
     setFocus({ lng: b.parkingLng, lat: b.parkingLat, zoom: 16, nonce: Date.now() });
@@ -200,7 +237,8 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
     }
     if (s.kind === 'municipality') {
       setFilters((f) => ({ ...f, query: '' }));
-      setPlaceAnchor({ lat: s.lat, lng: s.lng });
+      setNearActive(false); // izričito odabrano mjesto pobjeđuje „blizu mene"
+      setPlaceAnchor({ lat: s.lat, lng: s.lng, label: s.label });
       setFocus({ lng: s.lng, lat: s.lat, zoom: 12, nonce: Date.now() });
       return;
     }
@@ -209,7 +247,9 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
     setFocus({ lng: s.lng, lat: s.lat, zoom: 9, nonce: Date.now() });
   }
 
-  function handleClearRegion() {
+  /** Miče sidro mjesta ili filter županije (isti čip u traci filtera). */
+  function handleClearPlace() {
+    setPlaceAnchor(null);
     setFilters((f) => ({ ...f, region: null }));
   }
 
@@ -226,100 +266,149 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
       : null;
 
   return (
-    <main className="flex h-dvh flex-col-reverse overflow-hidden md:flex-row">
-      {/* Zona 1 — lista (Google-Maps stil: rezultati lijevo) */}
-      <aside className="flex min-h-0 flex-1 flex-col bg-white md:h-full md:w-[360px] md:flex-none md:border-r md:border-sea-100">
-        <header className="flex items-center justify-between border-b border-sea-100 px-4 py-3">
-          <span className="text-lg font-semibold tracking-tight text-sea-950">
-            Plaža<span className="text-sea-600">Info</span>
-          </span>
-          <nav className="flex items-center gap-2 text-xs text-sea-800/70">
-            <Link
-              href="/prijava"
-              className="rounded-full bg-sea-600 px-2.5 py-1 font-medium text-white hover:bg-sea-800"
+    <main className="relative flex h-dvh flex-col overflow-hidden bg-white md:flex-row">
+      {/* Lijevi stupac: tražilica + popis; odabrana plaža ga prekrije karticom. */}
+      <div
+        className={`relative flex min-h-0 flex-col md:h-full md:w-[440px] md:flex-none ${
+          mobileMap ? 'z-20 flex-none md:z-auto' : 'flex-1'
+        }`}
+      >
+        {/* `invisible` (ne unmount) čuva položaj listanja i miče popis iz redoslijeda tipke Tab. */}
+        <div className={`flex min-h-0 flex-1 flex-col ${selectedBeach ? 'invisible' : ''}`}>
+          <header className="flex shrink-0 items-center justify-between gap-2 px-5 py-2.5">
+            <span className="font-display text-[21px] font-extrabold tracking-tight">
+              Plaža<span className="text-sea-600">Info</span>
+            </span>
+            <nav className="flex items-center gap-2">
+              <Link href="/prijava" className="btn btn-soft px-3">
+                <Icon name="plus" />
+                {t('submitBeach')}
+              </Link>
+              <LocaleSwitcher />
+            </nav>
+          </header>
+
+          <div
+            className={`min-h-0 flex-1 md:overflow-y-auto ${mobileMap ? '' : 'overflow-y-auto'}`}
+          >
+            {/* Naslovna slika samo na mobitelu: na računalu to mjesto drži karta. */}
+            {!searching && !mobileMap && (
+              <div className="relative md:hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element -- statična slika iz public/; bez next/image da ne troši Vercel kvotu */}
+                <img
+                  src="/hero-plaza.jpg"
+                  alt={t('heroAlt')}
+                  width={1000}
+                  height={562}
+                  className="h-[200px] w-full bg-sea-100 object-cover"
+                />
+                <PhotoCredit photo={HERO} variant="overlay" />
+              </div>
+            )}
+            <h1
+              className={`px-5 pb-3.5 text-[34px]/[1.1] font-bold md:pt-2 ${
+                searching || mobileMap ? 'sr-only md:not-sr-only md:px-5 md:pb-3.5' : 'pt-5'
+              }`}
             >
-              {t('submitBeach')}
-            </Link>
-            <LocaleSwitcher />
-          </nav>
-        </header>
+              {t('heroTitle')}
+            </h1>
 
-        <FilterBar
-          filters={filters}
-          onQueryChange={(q) => setFilters((f) => ({ ...f, query: q }))}
-          onToggleSurface={(s: SurfaceType) =>
-            setFilters((f) => ({ ...f, surfaces: toggle(f.surfaces, s) }))
-          }
-          onToggleFlag={(fl: FilterFlag) =>
-            setFilters((f) => ({ ...f, flags: toggle(f.flags, fl) }))
-          }
-          onToggleAmenity={(am: AmenityFilter) =>
-            setFilters((f) => ({ ...f, amenities: toggle(f.amenities, am) }))
-          }
-          onSetMinRating={(r: number) => setFilters((f) => ({ ...f, minRating: r }))}
-          onToggleSeaAssessment={(s: SeaAssessment) =>
-            setFilters((f) => ({ ...f, seaAssessments: toggle(f.seaAssessments, s) }))
-          }
-          onToggleCrowd={(c: CrowdLevel) =>
-            setFilters((f) => ({ ...f, crowds: toggle(f.crowds, c) }))
-          }
-          suggestions={suggestions}
-          onPickSuggestion={handlePickSuggestion}
-          onClearRegion={handleClearRegion}
-          onReset={handleReset}
-          onNearMe={handleNearMe}
-          nearActive={nearActive}
-          locating={locating}
-          geoError={geoError}
-          resultCount={filtered.length}
-          coverage={coverage}
-        />
+            <div className="sticky top-0 z-20 bg-white pb-2 pt-1">
+              <div className="px-5 pb-2.5">
+                <SearchBox
+                  query={filters.query}
+                  onQueryChange={(q) => setFilters((f) => ({ ...f, query: q }))}
+                  suggestions={suggestions}
+                  onPick={handlePickSuggestion}
+                  onNearMe={handleNearMe}
+                  locating={locating}
+                />
+              </div>
+              <div className="max-h-[60dvh] overflow-y-auto">
+                <FilterBar
+                  filters={filters}
+                  onChange={setFilters}
+                  onReset={handleReset}
+                  onNearMe={nearActive ? () => setNearActive(false) : handleNearMe}
+                  nearActive={nearActive}
+                  locating={locating}
+                  placeLabel={placeAnchor?.label ?? filters.region}
+                  onClearPlace={handleClearPlace}
+                  resultCount={filtered.length}
+                  coverage={coverage}
+                />
+              </div>
+              {geoError && (
+                <p role="alert" className="px-5 pt-2 text-sm font-semibold text-crowd-packed">
+                  {geoError}
+                </p>
+              )}
+            </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <BeachList
-            beaches={listBeaches}
-            selectedId={selectedId}
-            onSelect={handleSelect}
-            locale={locale}
-            showDistance={(nearActive && userLocation != null) || placeAnchor != null}
-            crowdLevels={crowdLevels}
-          />
+            <div className={mobileMap ? 'hidden md:block' : ''}>
+              <div className="flex items-baseline justify-between gap-3 px-5 pb-1 pt-2">
+                <h2 className="text-[21px] font-bold">{listTitle}</h2>
+                <span className="shrink-0 text-sm text-muted">
+                  {t('resultsCount', { count: filtered.length })}
+                </span>
+              </div>
+              {searching && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="min-h-8 px-5 text-sm font-semibold text-sea-600 hover:underline"
+                >
+                  {t('resetFilters')}
+                </button>
+              )}
+              <BeachList
+                beaches={listBeaches}
+                selectedId={selectedId}
+                onSelect={handleSelect}
+                locale={locale}
+                showDistance={(nearActive && userLocation != null) || placeAnchor != null}
+                crowdLevels={crowdLevels}
+              />
+              {/* Naslovnica nema klasičan footer → pravne poveznice i ODbL idu na kraj popisa. */}
+              <SiteFooter variant="compact" />
+            </div>
+          </div>
         </div>
 
-        {/* Naslovnica je karta preko cijelog ekrana → pravne poveznice i ODbL atribucija
-            idu na dno bočne trake; klasičan footer ovdje nema kamo stati. */}
-        <SiteFooter variant="compact" />
-      </aside>
+        {selectedBeach && (
+          <section
+            aria-label={beachName(selectedBeach, locale)}
+            className="fixed inset-0 z-40 bg-white md:absolute md:z-20"
+          >
+            {selectedKind === 'parking' ? (
+              <ParkingDetailPanel
+                key={`${selectedBeach.id}-parking`}
+                beach={selectedBeach}
+                locale={locale}
+                onClose={closePanel}
+                onOpenBeach={() => handleSelect(selectedBeach.id)}
+              />
+            ) : (
+              <BeachDetailPanel
+                key={selectedBeach.id}
+                beach={selectedBeach}
+                locale={locale}
+                variant="panel"
+                distanceKm={selectedDistance}
+                onClose={closePanel}
+                onShowPlace={handleShowPlace}
+              />
+            )}
+          </section>
+        )}
+      </div>
 
-      {/* Zona 2 — detalj-panel (treći stupac desktop; preko liste na mobitelu) */}
-      {selectedBeach && (
-        <section
-          aria-label={beachName(selectedBeach, locale)}
-          className="fixed inset-0 z-40 flex flex-col bg-white md:static md:z-auto md:h-full md:w-[400px] md:flex-none md:border-r md:border-sea-100"
-        >
-          {selectedKind === 'parking' ? (
-            <ParkingDetailPanel
-              key={`${selectedBeach.id}-parking`}
-              beach={selectedBeach}
-              locale={locale}
-              onClose={() => setSelectedId(null)}
-              onOpenBeach={() => handleSelect(selectedBeach.id)}
-            />
-          ) : (
-            <BeachDetailPanel
-              key={selectedBeach.id}
-              beach={selectedBeach}
-              locale={locale}
-              variant="panel"
-              distanceKm={selectedDistance}
-              onClose={() => setSelectedId(null)}
-            />
-          )}
-        </section>
-      )}
-
-      {/* Zona 3 — karta */}
-      <div className="relative h-[45vh] w-full shrink-0 md:h-full md:flex-1">
+      {/* Karta. U mobilnom popisu je nevidljiva, ali zadrži veličinu pa se odmah otvori. */}
+      <div
+        className={`min-h-0 md:visible md:relative md:inset-auto md:flex-1 ${
+          mobileMap ? 'relative flex-1' : 'invisible absolute inset-0'
+        }`}
+      >
         <MapView
           beaches={filtered}
           crowdLevels={crowdLevels}
@@ -329,38 +418,46 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
           userLocation={userLocation}
           onSelectParking={handleSelectParking}
           selectedParkingId={selectedKind === 'parking' ? selectedId : null}
+          place={place}
         />
-        {/* Legenda: bez nje se ne vidi da boja markera znači gužvu, a ne podlogu. */}
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-lg bg-white/90 px-3 py-2 text-xs shadow-md backdrop-blur">
-          <p className="mb-1 font-semibold text-sea-950">{t('crowdLegend')}</p>
-          <ul className="flex gap-3">
+        {/* Legenda: stupići nose gužvu, boja slova P naplatu parkinga. */}
+        <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-col gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-[13px] shadow-md md:bottom-10 md:top-auto">
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+            <span className="font-semibold">{t('crowdLegend')}</span>
             {CROWD_LEVELS.map((lvl) => (
-              <li key={lvl} className="flex items-center gap-1.5 text-sea-800/80">
-                <span
-                  aria-hidden
-                  className="h-2.5 w-2.5 rounded-full ring-1 ring-white"
-                  style={{ background: crowdColor(lvl) }}
-                />
+              <span key={lvl} className={`flex items-center gap-1.5 font-semibold ${CROWD_TEXT[lvl]}`}>
+                <CrowdMeter level={lvl} />
                 {tCrowd(lvl)}
-              </li>
+              </span>
             ))}
-          </ul>
-          {/* Parking markeri („P") sad nose naplatu bojom — bez legende to nitko ne pogodi. */}
-          <p className="mb-1 mt-2 font-semibold text-sea-950">{tParking('legend')}</p>
-          <ul className="flex gap-3">
+          </div>
+          <div className="hidden flex-wrap items-center gap-x-3.5 gap-y-1 md:flex">
+            <span className="font-semibold">{tParking('legend')}</span>
             {PARKING_FEE_STATUSES.map((s) => (
-              <li key={s} className="flex items-center gap-1.5 text-sea-800/80">
+              <span key={s} className="flex items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="h-2.5 w-2.5 rounded-sm ring-1 ring-white"
+                  className="size-3 rounded-sm"
                   style={{ background: parkingFeeColor(s) }}
                 />
                 {tParking(`fee_${s}`)}
-              </li>
+              </span>
             ))}
-          </ul>
+          </div>
         </div>
       </div>
+
+      {/* Mobitel: prebacivanje popis ↔ karta. */}
+      {!selectedBeach && (
+        <button
+          type="button"
+          onClick={() => setMobileMap((v) => !v)}
+          className="btn absolute bottom-5 left-1/2 z-30 -translate-x-1/2 bg-sea-950 text-white shadow-lg md:hidden"
+        >
+          <Icon name={mobileMap ? 'list' : 'map'} />
+          {mobileMap ? t('showList') : t('showMap')}
+        </button>
+      )}
 
       {geo.asking && (
         <GeoConsentDialog onAccept={geo.accept} onDecline={geo.decline} />

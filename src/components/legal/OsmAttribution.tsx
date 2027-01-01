@@ -10,7 +10,7 @@ import { OSM_COPYRIGHT_URL } from '@/lib/legal';
 export default function OsmAttribution({ className = '' }: { className?: string }) {
   const t = useTranslations('Footer');
   return (
-    <p className={`text-xs text-sea-800/60 ${className}`}>
+    <p className={`text-xs text-muted ${className}`}>
       <a
         href={OSM_COPYRIGHT_URL}
         target="_blank"

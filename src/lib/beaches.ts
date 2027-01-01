@@ -60,6 +60,21 @@ export interface Beach {
   parkingPriceText: string | null; // slobodan iznos („2 EUR/hour") — samo prikaz
   parkingNote: string | null;
   popularityScore: number; // kombinirani signal za default sort (beaches_geo, 0009)
+  coverUrl: string | null; // sličica za popis (beach_covers, 0014); puni je samo getBeaches
+}
+
+/** Vrste najbližih mjesta (0014). Parking nije ovdje: ima vlastita polja na plaži. */
+export type NearbyKind = 'cafe' | 'restaurant' | 'wc' | 'shower';
+
+export const NEARBY_KINDS: NearbyKind[] = ['cafe', 'restaurant', 'wc', 'shower'];
+
+/** Najbliže mjesto jedne vrste uz plažu (tablica `beach_places`). */
+export interface BeachPlace {
+  kind: NearbyKind;
+  name: string | null;
+  lat: number;
+  lng: number;
+  distanceM: number; // zračna udaljenost
 }
 
 /** Red iz `beaches_geo` viewa ili `beaches_near` funkcije. */
@@ -122,6 +137,7 @@ export function dbToBeach(row: BeachRow): Beach {
     parkingPriceText: row.parking_price_text ?? null,
     parkingNote: row.parking_note ?? null,
     popularityScore: row.popularity_score != null ? Number(row.popularity_score) : 0,
+    coverUrl: null,
   };
 }
 

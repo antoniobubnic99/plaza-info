@@ -33,36 +33,23 @@ export const SEA_ASSESSMENTS: SeaAssessment[] = [
 // Filtrabilne razine gužve (zadnja crowdsourced prijava, RPC latest_crowd_levels).
 export const CROWD_LEVELS: CrowdLevel[] = ['empty', 'moderate', 'packed'];
 
-// Boje markera po podlozi — usklađene s jadranskom paletom (globals.css).
-const SURFACE_COLORS: Record<SurfaceType, string> = {
-  sand: '#e0b84c',
-  pebble: '#9aa0a6',
-  rock: '#5b6b7a',
-  concrete: '#94a3b8',
-};
-const UNKNOWN_SURFACE_COLOR = '#1f7fd4'; // sea-600
-
-export function surfaceColor(surface: SurfaceType | null): string {
-  return surface ? SURFACE_COLORS[surface] : UNKNOWN_SURFACE_COLOR;
-}
-
 // Boje gužve — usklađene s tokenima --color-crowd-* u globals.css.
 const CROWD_COLORS: Record<CrowdLevel, string> = {
-  empty: '#10a37f',
-  moderate: '#c8860b',
-  packed: '#c0392b',
+  empty: '#0b7d60',
+  moderate: '#9a5b00',
+  packed: '#b3261e',
 };
 
 export function crowdColor(level: CrowdLevel): string {
   return CROWD_COLORS[level];
 }
 
-// Boje ocjene kakvoće mora (IZOR) — od izvrsne (plavo-zelena) do nezadovoljavajuće (crvena).
+// Boje ocjene kakvoće mora (IZOR) — od izvrsne (tamnoplava) do nezadovoljavajuće (crvena).
 const SEA_QUALITY_COLORS: Record<SeaAssessment, string> = {
-  excellent: '#0d9488',
-  good: '#10a37f',
-  satisfactory: '#c8860b',
-  unsatisfactory: '#c0392b',
+  excellent: '#084a85',
+  good: '#0b7d60',
+  satisfactory: '#9a5b00',
+  unsatisfactory: '#b3261e',
 };
 
 export function seaQualityColor(assessment: SeaAssessment): string {
@@ -72,21 +59,13 @@ export function seaQualityColor(assessment: SeaAssessment): string {
 // Boje naplate parkinga (0010). „Nepoznato" zadržava dosadašnju plavu boju markera —
 // odsutnost podatka ne smije izgledati kao tvrdnja da je parking besplatan.
 const PARKING_FEE_COLORS: Record<ParkingFeeStatus, string> = {
-  free: '#10a37f',
-  paid: '#c8860b',
-  unknown: '#1f5fae',
+  free: '#0b7d60',
+  paid: '#9a5b00',
+  unknown: '#0a5da6',
 };
 
 export function parkingFeeColor(status: ParkingFeeStatus): string {
   return PARKING_FEE_COLORS[status];
-}
-
-/** Boja markera: gužva ima prednost (aktualnija), inače podloga. */
-export function markerColor(
-  surface: SurfaceType | null,
-  crowd: CrowdLevel | undefined,
-): string {
-  return crowd ? crowdColor(crowd) : surfaceColor(surface);
 }
 
 export interface BeachFilterState {

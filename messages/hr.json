@@ -15,13 +15,13 @@
     "nearMe": "Plaže blizu mene"
   },
   "Map": {
-    "searchPlaceholder": "Traži plažu, mjesto…",
+    "searchPlaceholder": "Upiši plažu ili mjesto",
     "nearMe": "Blizu mene",
     "locating": "Tražim…",
     "geoError": "Ne mogu dohvatiti lokaciju. Provjeri dopuštenje.",
     "geoUnsupported": "Uređaj ne podržava geolokaciju.",
     "resultsCount": "{count, plural, =0 {Nema plaža} one {# plaža} few {# plaže} other {# plaža}}",
-    "resetFilters": "Očisti",
+    "resetFilters": "Očisti filtre",
     "noResults": "Nema plaža za odabrane filtre.",
     "surfaceUnknown": "Nepoznata podloga",
     "close": "Zatvori",
@@ -38,9 +38,27 @@
     "placeKind_region": "Županija",
     "placeBeachCount": "{count, plural, one {# plaža} few {# plaže} other {# plaža}}",
     "clearRegion": "Ukloni filter županije",
-    "submitBeach": "＋ Prijavi plažu",
+    "submitBeach": "Prijavi plažu",
     "crowdLegend": "Gužva",
-    "qualityIndexShort": "Indeks {score}"
+    "qualityIndexShort": "Indeks {score}",
+    "heroTitle": "Kamo na kupanje?",
+    "heroAlt": "Plaža iz zraka, iza nje uvala i grad",
+    "nearMeLong": "Plaže blizu mene",
+    "clearSearch": "Obriši upit",
+    "searchEmpty": "Te plaže još nema na popisu.",
+    "filters": "Filtri",
+    "filtersCount": "Filtri ({count})",
+    "showResults": "{count, plural, one {Prikaži # plažu} few {Prikaži # plaže} other {Prikaži # plaža}}",
+    "ratingFrom": "{rating, number} i više",
+    "clearPlace": "Ukloni mjesto: {place}",
+    "seaShort": "More: {assessment}",
+    "listPopular": "Najpopularnije plaže",
+    "listNear": "Plaže blizu tebe",
+    "listAround": "Najbliže: {place}",
+    "listRegion": "{region}",
+    "listResults": "Pronađene plaže",
+    "showMap": "Karta",
+    "showList": "Popis"
   },
   "Surface": {
     "sand": "Pijesak",
@@ -59,10 +77,11 @@
     "packed": "Krcato",
     "question": "Gužva sada:",
     "beFirst": "Još nitko nije javio gužvu — budi prvi.",
-    "thanks": "Hvala na prijavi!"
+    "thanks": "Hvala na prijavi!",
+    "error": "Prijava nije poslana. Pokušaj ponovno."
   },
   "Beach": {
-    "backToMap": "← Sve plaže",
+    "backToMap": "Sve plaže",
     "heroAlt": "Fotografija plaže {name}",
     "aboutHeading": "O plaži",
     "noDescription": "Opis ove plaže još nije dostupan.",
@@ -88,7 +107,20 @@
     "addParking": "Dodaj parking",
     "fixParking": "Ispravi parking",
     "metaDescription": "{name} — {surface, select, sand {pješčana plaža} pebble {šljunčana plaža} rock {stjenovita plaža} concrete {betonirana plaža} other {plaža}} ({place}). Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface, select, sand {pješčana plaža} pebble {šljunčana plaža} rock {stjenovita plaža} concrete {betonirana plaža} other {plaža}} na Jadranu. Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo."
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {pješčana plaža} pebble {šljunčana plaža} rock {stjenovita plaža} concrete {betonirana plaža} other {plaža}} na Jadranu. Provjeri kakvoću mora, gužvu uživo i upute do plaže na PlažaInfo.",
+    "tabOverview": "Pregled",
+    "tabReviews": "Recenzije",
+    "tabPhotos": "Fotografije",
+    "tabCount": "{label} ({count})",
+    "photoCount": "{count, plural, one {# fotografija} few {# fotografije} other {# fotografija}}",
+    "noReviews": "Još nema recenzija",
+    "unknown": "Nepoznato",
+    "crowdNone": "Nema svježe prijave",
+    "seaNone": "Nema službenog mjerenja",
+    "directionsShort": "Upute",
+    "reportCrowd": "Javi gužvu",
+    "crowdAsk": "Kakva je gužva sada?",
+    "viewOnOsm": "Otvori na OpenStreetMapu"
   },
   "Amenities": {
     "showers": "Tuševi",
@@ -362,5 +394,15 @@
   "NotFound": {
     "title": "Stranica nije pronađena",
     "back": "Natrag na početnu"
+  },
+  "Nearby": {
+    "heading": "Što je najbliže",
+    "note": "Zračna udaljenost od plaže, crta ide do {m} m.",
+    "parking": "Parking",
+    "cafe": "Kafić",
+    "restaurant": "Restoran",
+    "wc": "WC",
+    "shower": "Tuš",
+    "missing": "OpenStreetMap nema podatak u krugu 1,5 km: {list}."
   }
 }

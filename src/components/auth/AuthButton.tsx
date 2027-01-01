@@ -15,12 +15,12 @@ export default function AuthButton() {
 
   if (email) {
     return (
-      <span className="inline-flex items-center gap-2 text-xs text-sea-800/70">
+      <span className="inline-flex items-center gap-2 text-xs text-muted">
         {t('signedInAs', { email })}
         <button
           type="button"
           onClick={signOut}
-          className="rounded-full border border-sea-200 px-2.5 py-1 font-medium text-sea-800 hover:bg-sea-50"
+          className="min-h-11 rounded-xl border border-sea-200 px-3 font-medium text-sea-800 hover:bg-sea-50"
         >
           {t('signOut')}
         </button>
@@ -32,7 +32,7 @@ export default function AuthButton() {
     <button
       type="button"
       onClick={signIn}
-      className="inline-flex items-center gap-2 rounded-full border border-sea-200 bg-white px-3 py-1.5 text-xs font-medium text-sea-900 hover:bg-sea-50"
+      className="btn border border-sea-200 bg-white hover:bg-sea-50"
     >
       <svg width="14" height="14" viewBox="0 0 48 48" aria-hidden="true">
         <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />

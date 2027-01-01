@@ -34,11 +34,11 @@ export default function GeoConsentDialog({ onAccept, onDecline }: GeoConsentDial
       className="fixed inset-0 z-50 flex items-end justify-center bg-sea-950/40 p-4 sm:items-center"
     >
       <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-xl">
-        <h2 id="geo-consent-title" className="text-base font-semibold text-sea-950">
+        <h2 id="geo-consent-title" className="text-xl font-bold">
           {t('consentTitle')}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-sea-800/90">{t('consentBody')}</p>
-        <p className="mt-2 text-xs leading-relaxed text-sea-800/70">{t('consentStorage')}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t('consentBody')}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">{t('consentStorage')}</p>
         <Link
           href="/privatnost"
           className="mt-2 inline-block text-xs font-medium text-sea-600 hover:underline"
@@ -50,14 +50,14 @@ export default function GeoConsentDialog({ onAccept, onDecline }: GeoConsentDial
             type="button"
             autoFocus
             onClick={onAccept}
-            className="flex-1 rounded-full bg-sea-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-sea-800"
+            className="btn btn-primary flex-1"
           >
             {t('accept')}
           </button>
           <button
             type="button"
             onClick={onDecline}
-            className="flex-1 rounded-full bg-white px-4 py-2 text-sm font-medium text-sea-800 ring-1 ring-sea-200 transition hover:bg-sea-50"
+            className="btn btn-soft flex-1"
           >
             {t('decline')}
           </button>

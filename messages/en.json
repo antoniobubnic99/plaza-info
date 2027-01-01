@@ -15,13 +15,13 @@
     "nearMe": "Beaches near me"
   },
   "Map": {
-    "searchPlaceholder": "Search beach, place…",
+    "searchPlaceholder": "Type a beach or town",
     "nearMe": "Near me",
     "locating": "Locating…",
     "geoError": "Couldn't get your location. Check permissions.",
     "geoUnsupported": "Geolocation isn't supported on this device.",
     "resultsCount": "{count, plural, =0 {No beaches} one {# beach} other {# beaches}}",
-    "resetFilters": "Clear",
+    "resetFilters": "Clear filters",
     "noResults": "No beaches match these filters.",
     "surfaceUnknown": "Unknown surface",
     "close": "Close",
@@ -38,9 +38,27 @@
     "placeKind_region": "County",
     "placeBeachCount": "{count, plural, one {# beach} other {# beaches}}",
     "clearRegion": "Clear county filter",
-    "submitBeach": "＋ Add a beach",
+    "submitBeach": "Add a beach",
     "crowdLegend": "Crowd",
-    "qualityIndexShort": "Index {score}"
+    "qualityIndexShort": "Index {score}",
+    "heroTitle": "Where to swim today?",
+    "heroAlt": "A beach from the air with a bay and town behind it",
+    "nearMeLong": "Beaches near me",
+    "clearSearch": "Clear search",
+    "searchEmpty": "That beach isn’t on the list yet.",
+    "filters": "Filters",
+    "filtersCount": "Filters ({count})",
+    "showResults": "{count, plural, one {Show # beach} other {Show # beaches}}",
+    "ratingFrom": "{rating, number} and up",
+    "clearPlace": "Remove place: {place}",
+    "seaShort": "Sea: {assessment}",
+    "listPopular": "Most popular beaches",
+    "listNear": "Beaches near you",
+    "listAround": "Closest to {place}",
+    "listRegion": "{region}",
+    "listResults": "Matching beaches",
+    "showMap": "Map",
+    "showList": "List"
   },
   "Surface": {
     "sand": "Sand",
@@ -59,10 +77,11 @@
     "packed": "Packed",
     "question": "Crowd now:",
     "beFirst": "No one has reported the crowd yet — be the first.",
-    "thanks": "Thanks for reporting!"
+    "thanks": "Thanks for reporting!",
+    "error": "Your report wasn’t sent. Try again."
   },
   "Beach": {
-    "backToMap": "← All beaches",
+    "backToMap": "All beaches",
     "heroAlt": "Photo of {name} beach",
     "aboutHeading": "About the beach",
     "noDescription": "A description of this beach isn't available yet.",
@@ -88,7 +107,20 @@
     "addParking": "Add parking",
     "fixParking": "Fix parking",
     "metaDescription": "{name} — {surface, select, sand {sandy beach} pebble {pebble beach} rock {rocky beach} concrete {concrete beach} other {beach}} in {place}. Check sea water quality, live crowd levels and directions on PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface, select, sand {sandy beach} pebble {pebble beach} rock {rocky beach} concrete {concrete beach} other {beach}} on the Adriatic. Check sea water quality, live crowd levels and directions on PlažaInfo."
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {sandy beach} pebble {pebble beach} rock {rocky beach} concrete {concrete beach} other {beach}} on the Adriatic. Check sea water quality, live crowd levels and directions on PlažaInfo.",
+    "tabOverview": "Overview",
+    "tabReviews": "Reviews",
+    "tabPhotos": "Photos",
+    "tabCount": "{label} ({count})",
+    "photoCount": "{count, plural, one {# photo} other {# photos}}",
+    "noReviews": "No reviews yet",
+    "unknown": "Unknown",
+    "crowdNone": "No recent report",
+    "seaNone": "No official sample",
+    "directionsShort": "Directions",
+    "reportCrowd": "Report crowd",
+    "crowdAsk": "How crowded is it now?",
+    "viewOnOsm": "Open in OpenStreetMap"
   },
   "Amenities": {
     "showers": "Showers",
@@ -362,5 +394,15 @@
   "NotFound": {
     "title": "Page not found",
     "back": "Back to home"
+  },
+  "Nearby": {
+    "heading": "What’s closest",
+    "note": "Straight-line distance from the beach, the bar runs to {m} m.",
+    "parking": "Parking",
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "wc": "Toilet",
+    "shower": "Shower",
+    "missing": "Not recorded in OpenStreetMap within 1.5 km: {list}."
   }
 }

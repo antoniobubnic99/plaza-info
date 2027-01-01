@@ -1,10 +1,18 @@
 import type { Metadata } from 'next';
+import { Bricolage_Grotesque, Figtree } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
+
+// latin-ext nosi č, ć, đ, š, ž. Fontovi se preuzimaju u buildu i poslužuju s naše domene.
+const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-figtree' });
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-bricolage',
+});
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -35,7 +43,7 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html lang={locale} className="h-full antialiased">
+    <html lang={locale} className={`h-full ${figtree.variable} ${bricolage.variable}`}>
       <body className="min-h-full">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         {/*

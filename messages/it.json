@@ -15,13 +15,13 @@
     "nearMe": "Spiagge vicino a me"
   },
   "Map": {
-    "searchPlaceholder": "Cerca spiaggia, località…",
+    "searchPlaceholder": "Scrivi una spiaggia o località",
     "nearMe": "Vicino a me",
     "locating": "Localizzazione…",
     "geoError": "Impossibile ottenere la tua posizione. Controlla i permessi.",
     "geoUnsupported": "La geolocalizzazione non è supportata su questo dispositivo.",
     "resultsCount": "{count, plural, =0 {Nessuna spiaggia} one {# spiaggia} other {# spiagge}}",
-    "resetFilters": "Azzera",
+    "resetFilters": "Azzera i filtri",
     "noResults": "Nessuna spiaggia corrisponde a questi filtri.",
     "surfaceUnknown": "Fondo sconosciuto",
     "close": "Chiudi",
@@ -38,9 +38,27 @@
     "placeKind_region": "Regione",
     "placeBeachCount": "{count, plural, one {# spiaggia} other {# spiagge}}",
     "clearRegion": "Rimuovi filtro regione",
-    "submitBeach": "＋ Aggiungi spiaggia",
+    "submitBeach": "Segnala spiaggia",
     "crowdLegend": "Affollamento",
-    "qualityIndexShort": "Indice {score}"
+    "qualityIndexShort": "Indice {score}",
+    "heroTitle": "Dove andiamo al mare?",
+    "heroAlt": "Spiaggia dall’alto, dietro la baia e la città",
+    "nearMeLong": "Spiagge vicino a me",
+    "clearSearch": "Cancella la ricerca",
+    "searchEmpty": "Questa spiaggia non è ancora in elenco.",
+    "filters": "Filtri",
+    "filtersCount": "Filtri ({count})",
+    "showResults": "{count, plural, one {Mostra # spiaggia} other {Mostra # spiagge}}",
+    "ratingFrom": "{rating, number} o più",
+    "clearPlace": "Rimuovi località: {place}",
+    "seaShort": "Mare: {assessment}",
+    "listPopular": "Spiagge più popolari",
+    "listNear": "Spiagge vicino a te",
+    "listAround": "Vicino a {place}",
+    "listRegion": "{region}",
+    "listResults": "Spiagge trovate",
+    "showMap": "Mappa",
+    "showList": "Elenco"
   },
   "Surface": {
     "sand": "Sabbia",
@@ -59,10 +77,11 @@
     "packed": "Affollata",
     "question": "Affollamento ora:",
     "beFirst": "Nessuno ha ancora segnalato l'affollamento — sii il primo.",
-    "thanks": "Grazie per la segnalazione!"
+    "thanks": "Grazie per la segnalazione!",
+    "error": "Segnalazione non inviata. Riprova."
   },
   "Beach": {
-    "backToMap": "← Tutte le spiagge",
+    "backToMap": "Tutte le spiagge",
     "heroAlt": "Foto della spiaggia {name}",
     "aboutHeading": "La spiaggia",
     "noDescription": "Una descrizione di questa spiaggia non è ancora disponibile.",
@@ -88,7 +107,20 @@
     "addParking": "Aggiungi parcheggio",
     "fixParking": "Correggi parcheggio",
     "metaDescription": "{name} — {surface, select, sand {spiaggia di sabbia} pebble {spiaggia di ciottoli} rock {spiaggia rocciosa} concrete {spiaggia in cemento} other {spiaggia}} a {place}. Qualità del mare, affollamento in tempo reale e indicazioni su PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface, select, sand {spiaggia di sabbia} pebble {spiaggia di ciottoli} rock {spiaggia rocciosa} concrete {spiaggia in cemento} other {spiaggia}} sull'Adriatico. Qualità del mare, affollamento in tempo reale e indicazioni su PlažaInfo."
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {spiaggia di sabbia} pebble {spiaggia di ciottoli} rock {spiaggia rocciosa} concrete {spiaggia in cemento} other {spiaggia}} sull'Adriatico. Qualità del mare, affollamento in tempo reale e indicazioni su PlažaInfo.",
+    "tabOverview": "Panoramica",
+    "tabReviews": "Recensioni",
+    "tabPhotos": "Foto",
+    "tabCount": "{label} ({count})",
+    "photoCount": "{count, plural, other {# foto}}",
+    "noReviews": "Ancora nessuna recensione",
+    "unknown": "Sconosciuto",
+    "crowdNone": "Nessuna segnalazione recente",
+    "seaNone": "Nessuna misurazione ufficiale",
+    "directionsShort": "Indicazioni",
+    "reportCrowd": "Segnala affollamento",
+    "crowdAsk": "Quanta gente c’è ora?",
+    "viewOnOsm": "Apri in OpenStreetMap"
   },
   "Amenities": {
     "showers": "Docce",
@@ -362,5 +394,15 @@
   "NotFound": {
     "title": "Pagina non trovata",
     "back": "Torna alla home"
+  },
+  "Nearby": {
+    "heading": "Cosa c’è più vicino",
+    "note": "Distanza in linea d’aria, la barra arriva a {m} m.",
+    "parking": "Parcheggio",
+    "cafe": "Bar",
+    "restaurant": "Ristorante",
+    "wc": "Bagno",
+    "shower": "Doccia",
+    "missing": "Non presente su OpenStreetMap entro 1,5 km: {list}."
   }
 }

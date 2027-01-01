@@ -153,7 +153,7 @@ export default function LocationPicker({
           {locating ? t('locating') : t('locateMe')}
         </button>
       </div>
-      {geoError && <p className="text-xs text-red-600">{geoError}</p>}
+      {geoError && <p className="text-xs text-crowd-packed">{geoError}</p>}
       {geo.asking && <GeoConsentDialog onAccept={geo.accept} onDecline={geo.decline} />}
     </div>
   );

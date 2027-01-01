@@ -2,21 +2,32 @@
 
 /* PlažaInfo dizajn tokeni — jadranska paleta (more + pijesak). */
 @theme {
-  --color-sea-50: #eff8ff;
-  --color-sea-100: #dbeefe;
-  --color-sea-200: #bfe0fe;
-  --color-sea-400: #5cb3f5;
-  --color-sea-600: #1f7fd4;
-  --color-sea-800: #1a568f;
-  --color-sea-950: #0d2b4a;
+  --color-sea-50: #f2f7fa;
+  --color-sea-100: #dae4ec;
+  --color-sea-200: #bfd3e2;
+  --color-sea-400: #5a9ccb;
+  --color-sea-600: #0a5da6;
+  --color-sea-800: #084a85;
+  --color-sea-900: #08365f;
+  --color-sea-950: #0b2740;
+  --color-tint: #e3f0fa;
+  --color-tint-strong: #d0e5f6;
+  --color-muted: #47607a; /* sporedni tekst, 6:1 na bijelom */
 
   --color-sand-100: #fbf3e2;
   --color-sand-200: #f5e6c8;
+  --color-star: #c77700;
 
-  /* Semantičke boje gužve — usklađene s markerima na karti (Faza 2). */
-  --color-crowd-empty: #10a37f;
-  --color-crowd-moderate: #c8860b;
-  --color-crowd-packed: #c0392b;
+  /* Semantičke boje gužve — usklađene s CROWD_COLORS u beachFilters.ts. */
+  --color-crowd-empty: #0b7d60;
+  --color-crowd-moderate: #9a5b00;
+  --color-crowd-packed: #b3261e;
+  --color-crowd-empty-tint: #ddf3ec;
+  --color-crowd-moderate-tint: #fbecd2;
+  --color-crowd-packed-tint: #fbe3e1;
+
+  --font-sans: var(--font-figtree), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Trebuchet MS", system-ui, sans-serif;
 }
 
 html,
@@ -26,5 +37,242 @@ body {
 
 body {
   color: var(--color-sea-950);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-sea-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.6;
+  }
+  .btn-primary {
+    background: var(--color-sea-600);
+    color: #ffffff;
+  }
+  .btn-primary:hover {
+    background: var(--color-sea-800);
+  }
+  .btn-soft {
+    background: var(--color-tint);
+    color: var(--color-sea-800);
+  }
+  .btn-soft:hover {
+    background: var(--color-tint-strong);
+  }
+
+  .chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding-inline: 14px;
+    border: 1px solid var(--color-sea-100);
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .chip:hover:not(:disabled) {
+    border-color: var(--color-sea-600);
+  }
+  .chip[aria-pressed="true"],
+  .chip[data-active="true"] {
+    background: var(--color-sea-950);
+    border-color: var(--color-sea-950);
+    color: #ffffff;
+  }
+  .chip:disabled {
+    color: var(--color-muted);
+    background: var(--color-sea-50);
+    cursor: not-allowed;
+  }
+
+  /* Stupići gužve: boja dolazi od roditelja (currentColor). */
+  .crowd-meter {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+  .crowd-meter i {
+    width: 5px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0.25;
+  }
+  .crowd-meter i:nth-child(1) {
+    height: 43%;
+  }
+  .crowd-meter i:nth-child(2) {
+    height: 72%;
+  }
+  .crowd-meter i:nth-child(3) {
+    height: 100%;
+  }
+  .crowd-meter[data-size="lg"] {
+    gap: 4px;
+    height: 28px;
+  }
+  .crowd-meter[data-size="lg"] i {
+    width: 9px;
+  }
+  .crowd-meter[data-level="empty"] i:nth-child(1),
+  .crowd-meter[data-level="moderate"] i:nth-child(-n + 2),
+  .crowd-meter[data-level="packed"] i {
+    opacity: 1;
+  }
+
+  /* Plaža bez fotografije: uzorak podloge umjesto praznog okvira. */
+  .surface-tile {
+    background-color: #d5e8f3;
+  }
+  .surface-tile[data-surface="sand"] {
+    background: #f3dfa8 radial-gradient(#d2ae55 1.3px, transparent 1.6px) 0 0 / 9px 9px;
+  }
+  .surface-tile[data-surface="pebble"] {
+    background: #dde3e8 radial-gradient(ellipse at 50% 50%, #aebbc6 4px, transparent 4.6px) 0 0 /
+      15px 12px;
+  }
+  .surface-tile[data-surface="rock"] {
+    background: repeating-linear-gradient(118deg, #b9c3cb 0 9px, #a7b3bd 9px 16px, #c6ced5 16px 27px);
+  }
+  .surface-tile[data-surface="concrete"] {
+    background: repeating-linear-gradient(0deg, transparent 0 21px, #c3cad1 21px 22px),
+      repeating-linear-gradient(90deg, #dfe3e7 0 33px, #c3cad1 33px 34px);
+  }
+
+  /* Markeri na karti (grade se u MapView.tsx). */
+  .map-dot,
+  .map-badge {
+    display: grid;
+    place-items: center;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 2px 6px rgb(11 39 64 / 0.3);
+    cursor: pointer;
+  }
+  .map-dot {
+    width: 16px;
+    height: 16px;
+    border: 4px solid var(--color-sea-600);
+  }
+  /* Veća dodirna površina od same točke. */
+  .map-dot::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+  .map-badge {
+    width: 34px;
+    height: 34px;
+    border: 2px solid currentColor;
+    color: var(--color-sea-950);
+  }
+  .map-badge[data-level="empty"] {
+    color: var(--color-crowd-empty);
+  }
+  .map-badge[data-level="moderate"] {
+    color: var(--color-crowd-moderate);
+  }
+  .map-badge[data-level="packed"] {
+    color: var(--color-crowd-packed);
+  }
+  .map-badge[data-selected="true"] {
+    width: 42px;
+    height: 42px;
+    border-color: #ffffff;
+    background: var(--color-sea-600);
+    color: #ffffff;
+    z-index: 5;
+  }
+  .map-badge[data-place="true"] {
+    z-index: 4;
+  }
+  .map-user {
+    width: 16px;
+    height: 16px;
+    border: 3px solid #ffffff;
+    border-radius: 9999px;
+    background: var(--color-sea-600);
+    box-shadow: 0 0 0 4px rgb(10 93 166 / 0.25);
+  }
+  .map-label {
+    display: none;
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-sea-950);
+    font: 600 13px/1.1 var(--font-sans);
+    white-space: nowrap;
+    text-shadow: 0 0 3px #ffffff, 0 0 3px #ffffff, 0 0 3px #ffffff;
+  }
+  .map-close .map-label,
+  [data-selected="true"] > .map-label,
+  [data-place="true"] > .map-label {
+    display: block;
+  }
+  .map-parking {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #ffffff;
+    border-radius: 6px;
+    color: #ffffff;
+    font: 700 12px/1 var(--font-sans);
+    box-shadow: 0 1px 3px rgb(11 39 64 / 0.45);
+  }
+  .map-parking[data-selected="true"] {
+    width: 30px;
+    height: 30px;
+    border-color: var(--color-sea-950);
+    font-size: 17px;
+    z-index: 6;
+  }
+  /* Udaljen pogled: 800 parkinga bi prekrilo plaže, pa se pokažu tek kad se približi. */
+  .map-far .map-parking:not([data-selected="true"]) {
+    display: none;
+  }
+
+  /* MapLibre kontrole u veličini za prst. */
+  .maplibregl-ctrl-group button {
+    width: 40px;
+    height: 40px;
+  }
 }

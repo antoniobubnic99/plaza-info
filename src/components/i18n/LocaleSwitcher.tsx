@@ -38,11 +38,11 @@ export default function LocaleSwitcher({ className }: { className?: string }) {
             );
           });
         }}
-        className="cursor-pointer rounded-md border border-sea-100 bg-white py-0.5 pl-1.5 pr-1 text-xs font-medium text-sea-800 hover:border-sea-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sea-600 disabled:opacity-60"
+        className="h-11 rounded-xl bg-white px-1.5 text-[15px] font-semibold hover:bg-sea-50 disabled:opacity-60"
       >
         {routing.locales.map((l) => (
           <option key={l} value={l} lang={l}>
-            {l.toUpperCase()} · {LABELS[l]}
+            {LABELS[l]}
           </option>
         ))}
       </select>

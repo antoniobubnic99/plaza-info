@@ -3,8 +3,10 @@
 import { useEffect, useRef } from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import type { Beach, CrowdLevel, ParkingFeeStatus } from '@/lib/beaches';
-import { markerColor, parkingFeeColor } from '@/lib/beachFilters';
+import { useLocale } from 'next-intl';
+import { ICONS, ICON_ATTRS, type IconName } from '@/components/ui/icons';
+import { beachName, type Beach, type CrowdLevel, type ParkingFeeStatus } from '@/lib/beaches';
+import { parkingFeeColor } from '@/lib/beachFilters';
 import { getMapStyleUrl, PILOT_CENTER, PILOT_ZOOM } from '@/lib/mapStyle';
 
 export interface MapFocus {
@@ -12,6 +14,14 @@ export interface MapFocus {
   lat: number;
   zoom?: number;
   nonce: number;
+}
+
+/** Mjesto uz plažu (kafić, WC…) koje je korisnik odabrao u kartici. */
+export interface MapPlace {
+  icon: IconName;
+  label: string;
+  lat: number;
+  lng: number;
 }
 
 interface MapViewProps {
@@ -25,45 +35,52 @@ interface MapViewProps {
   onSelectParking?: (beachId: string) => void;
   /** Plaža čiji je parking trenutno otvoren — istaknuti njegov marker. */
   selectedParkingId?: string | null;
+  place?: MapPlace | null;
 }
 
-function makeMarkerEl(color: string): HTMLDivElement {
-  const el = document.createElement('div');
-  el.className = 'plaza-marker';
-  el.style.cssText = [
-    'width:18px',
-    'height:18px',
-    'border-radius:9999px',
-    `background:${color}`,
-    'border:2px solid #ffffff',
-    'box-shadow:0 1px 4px rgba(13,43,74,0.45)',
-    'cursor:pointer',
-    'transition:transform 120ms ease',
-  ].join(';');
-  return el;
+// Ispod ovog zooma parkinzi i nazivi bi prekrili plaže (844 markera na cijeloj obali).
+const DETAIL_ZOOM = 12;
+const LABEL_ZOOM = 13;
+
+const METER_HTML = '<span class="crowd-meter"><i></i><i></i><i></i></span>';
+
+const iconHtml = (name: IconName) => `<svg ${ICON_ATTRS} width="20" height="20">${ICONS[name]}</svg>`;
+
+function makeLabelEl(text: string): HTMLSpanElement {
+  const label = document.createElement('span');
+  label.className = 'map-label';
+  label.textContent = text; // naziv iz baze → nikad kroz innerHTML
+  return label;
 }
 
-// Parking marker — „P" kvadratić, vizualno različit od okruglih markera plaža.
-// Boja nosi naplatu (zeleno besplatno / narančasto naplata / plavo nepoznato).
+/**
+ * Izgled markera plaže prema stanju: odabrana = plavi krug s valom, poznata gužva = stupići
+ * u boji razine, inače mala točka. MapLibre drži svoje klase i transform na istom elementu,
+ * pa se mijenjaju samo naše klase i sadržaj.
+ */
+function paintBeachMarker(el: HTMLElement, name: string, crowd: CrowdLevel | undefined, selected: boolean) {
+  const look = selected ? 'selected' : (crowd ?? 'none');
+  if (el.dataset.look === look) return;
+  el.dataset.look = look;
+  el.dataset.selected = String(selected);
+  if (crowd) el.dataset.level = crowd;
+  else delete el.dataset.level;
+  const badge = selected || crowd != null;
+  el.classList.toggle('map-badge', badge);
+  el.classList.toggle('map-dot', !badge);
+  el.innerHTML = selected ? iconHtml('wave') : crowd ? METER_HTML : '';
+  if (!selected && crowd) el.querySelector<HTMLElement>('.crowd-meter')!.dataset.level = crowd;
+  el.append(makeLabelEl(name));
+}
+
+// Parking marker: „P" kvadratić, vizualno različit od okruglih markera plaža.
+// Boja nosi naplatu (zeleno besplatno / smeđe naplata / plavo nepoznato).
 function makeParkingMarkerEl(fee: ParkingFeeStatus, clickable: boolean): HTMLDivElement {
   const el = document.createElement('div');
-  el.className = 'plaza-parking-marker';
+  el.className = 'map-parking';
   el.textContent = 'P';
-  el.style.cssText = [
-    'width:16px',
-    'height:16px',
-    'border-radius:4px',
-    `background:${parkingFeeColor(fee)}`,
-    'border:2px solid #ffffff',
-    'box-shadow:0 1px 3px rgba(13,43,74,0.45)',
-    'color:#ffffff',
-    'font:700 11px/12px system-ui,sans-serif',
-    'display:flex',
-    'align-items:center',
-    'justify-content:center',
-    'transition:transform 120ms ease',
-    clickable ? 'cursor:pointer' : 'cursor:default',
-  ].join(';');
+  el.style.background = parkingFeeColor(fee);
+  el.style.cursor = clickable ? 'pointer' : 'default';
   return el;
 }
 
@@ -76,15 +93,17 @@ export default function MapView({
   userLocation,
   onSelectParking,
   selectedParkingId = null,
+  place = null,
 }: MapViewProps) {
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const parkingMarkersRef = useRef<Map<string, maplibregl.Marker>>(new Map());
   const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const placeMarkerRef = useRef<maplibregl.Marker | null>(null);
   const onSelectRef = useRef(onSelect);
   const onSelectParkingRef = useRef(onSelectParking);
-  const crowdRef = useRef(crowdLevels);
 
   // Drži zadnji onSelect u refu (izbjegava presoždavanje markera na svaki render).
   useEffect(() => {
@@ -94,10 +113,6 @@ export default function MapView({
   useEffect(() => {
     onSelectParkingRef.current = onSelectParking;
   }, [onSelectParking]);
-
-  useEffect(() => {
-    crowdRef.current = crowdLevels;
-  }, [crowdLevels]);
 
   // Init karte (jednom).
   useEffect(() => {
@@ -113,6 +128,13 @@ export default function MapView({
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
     mapRef.current = map;
+    const container = map.getContainer();
+    const syncZoomClasses = () => {
+      container.classList.toggle('map-far', map.getZoom() < DETAIL_ZOOM);
+      container.classList.toggle('map-close', map.getZoom() >= LABEL_ZOOM);
+    };
+    syncZoomClasses();
+    map.on('zoom', syncZoomClasses);
     const parkingMarkers = parkingMarkersRef.current;
     return () => {
       map.remove();
@@ -140,7 +162,8 @@ export default function MapView({
     // Dodaj nove.
     for (const beach of beaches) {
       if (markers.has(beach.id)) continue;
-      const el = makeMarkerEl(markerColor(beach.surfaceType, crowdRef.current[beach.id]));
+      const el = document.createElement('div');
+      el.title = beachName(beach, locale);
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         onSelectRef.current(beach.id);
@@ -150,7 +173,17 @@ export default function MapView({
         .addTo(map);
       markers.set(beach.id, marker);
     }
-  }, [beaches]);
+  }, [beaches, locale]);
+
+  // Gužva i odabir mijenjaju samo izgled markera, ne i njihov skup.
+  useEffect(() => {
+    for (const beach of beaches) {
+      const el = markersRef.current.get(beach.id)?.getElement();
+      if (el) {
+        paintBeachMarker(el, beachName(beach, locale), crowdLevels[beach.id], beach.id === selectedId);
+      }
+    }
+  }, [beaches, crowdLevels, selectedId, locale]);
 
   // Sinkroniziraj parking markere (samo za plaže koje imaju parking koordinate).
   useEffect(() => {
@@ -189,35 +222,27 @@ export default function MapView({
   // Istakni marker parkinga koji je otvoren u panelu.
   useEffect(() => {
     for (const [id, marker] of parkingMarkersRef.current) {
-      const el = marker.getElement();
-      const active = id === selectedParkingId;
-      el.style.transform = active ? 'scale(1.5)' : 'scale(1)';
-      el.style.zIndex = active ? '10' : '';
-      el.style.borderColor = active ? '#0d2b4a' : '#ffffff';
+      marker.getElement().dataset.selected = String(id === selectedParkingId);
     }
   }, [selectedParkingId, beaches]);
 
-  // Preboji markere kad se promijeni gužva (ili skup plaža).
+  // Marker odabranog mjesta uz plažu.
   useEffect(() => {
-    const surfaceById = new Map(beaches.map((b) => [b.id, b.surfaceType]));
-    for (const [id, marker] of markersRef.current) {
-      marker.getElement().style.background = markerColor(
-        surfaceById.get(id) ?? null,
-        crowdLevels[id],
-      );
-    }
-  }, [crowdLevels, beaches]);
-
-  // Istakni odabrani marker.
-  useEffect(() => {
-    for (const [id, marker] of markersRef.current) {
-      const el = marker.getElement();
-      const active = id === selectedId;
-      el.style.transform = active ? 'scale(1.6)' : 'scale(1)';
-      el.style.zIndex = active ? '10' : '';
-      el.style.borderColor = active ? '#0d2b4a' : '#ffffff';
-    }
-  }, [selectedId, beaches]);
+    const map = mapRef.current;
+    if (!map || !place) return;
+    const el = document.createElement('div');
+    el.className = 'map-badge';
+    el.dataset.place = 'true';
+    el.innerHTML = iconHtml(place.icon);
+    el.append(makeLabelEl(place.label));
+    placeMarkerRef.current = new maplibregl.Marker({ element: el })
+      .setLngLat([place.lng, place.lat])
+      .addTo(map);
+    return () => {
+      placeMarkerRef.current?.remove();
+      placeMarkerRef.current = null;
+    };
+  }, [place]);
 
   // FlyTo na promjenu fokusa.
   useEffect(() => {
@@ -241,14 +266,7 @@ export default function MapView({
       return;
     }
     const el = document.createElement('div');
-    el.style.cssText = [
-      'width:16px',
-      'height:16px',
-      'border-radius:9999px',
-      'background:#1f7fd4',
-      'border:3px solid #ffffff',
-      'box-shadow:0 0 0 4px rgba(31,127,212,0.25)',
-    ].join(';');
+    el.className = 'map-user';
     userMarkerRef.current?.remove();
     userMarkerRef.current = new maplibregl.Marker({ element: el })
       .setLngLat([userLocation.lng, userLocation.lat])

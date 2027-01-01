@@ -2,7 +2,10 @@
 
 import { useTranslations } from 'next-intl';
 import { beachName, type Beach, type CrowdLevel } from '@/lib/beaches';
-import { crowdColor, formatDistance, markerColor, qualityIndex } from '@/lib/beachFilters';
+import { formatDistance, qualityIndex } from '@/lib/beachFilters';
+import { thumbUrl } from '@/lib/thumbUrl';
+import CrowdMeter from '@/components/ui/CrowdMeter';
+import Icon from '@/components/ui/Icon';
 
 type ListBeach = Beach & { distanceKm?: number };
 
@@ -15,6 +18,12 @@ interface BeachListProps {
   crowdLevels: Record<string, CrowdLevel>;
 }
 
+const CROWD_TEXT: Record<CrowdLevel, string> = {
+  empty: 'text-crowd-empty',
+  moderate: 'text-crowd-moderate',
+  packed: 'text-crowd-packed',
+};
+
 export default function BeachList({
   beaches,
   selectedId,
@@ -26,70 +35,87 @@ export default function BeachList({
   const t = useTranslations('Map');
   const tSurface = useTranslations('Surface');
   const tCrowd = useTranslations('Crowd');
+  const tSea = useTranslations('SeaQuality');
 
   if (beaches.length === 0) {
-    return (
-      <p className="px-4 py-8 text-center text-sm text-sea-800/60">{t('noResults')}</p>
-    );
+    return <p className="px-5 py-8 text-muted">{t('noResults')}</p>;
   }
 
   return (
-    <ul className="divide-y divide-sea-100">
+    <ul>
       {beaches.map((b) => {
-        const selected = b.id === selectedId;
         const crowd = crowdLevels[b.id];
         return (
-          <li key={b.id}>
+          // 800+ redaka: preglednik preskače crtanje onih izvan zaslona.
+          <li key={b.id} className="[contain-intrinsic-size:auto_112px] [content-visibility:auto]">
             <button
               type="button"
               onClick={() => onSelect(b.id)}
-              aria-current={selected}
-              className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
-                selected ? 'bg-sea-50' : 'hover:bg-sea-50/60'
-              }`}
+              aria-current={b.id === selectedId}
+              className="grid w-full grid-cols-[88px_minmax(0,1fr)] items-center gap-3.5 px-5 py-3 text-left -outline-offset-3 hover:bg-sea-50 aria-[current=true]:bg-tint"
             >
-              {/* Točka nosi istu boju kao marker na karti (gužva ima prednost pred podlogom). */}
-              <span
-                aria-hidden
-                className="mt-0.5 h-3 w-3 shrink-0 rounded-full ring-2 ring-white"
-                style={{ background: markerColor(b.surfaceType, crowd) }}
-              />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-sea-950">
-                  {beachName(b, locale)}
-                </span>
-                <span className="block truncate text-xs text-sea-800/60">
+              {b.coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element -- vanjski/Storage URL; bez next/image da ne troši Vercel kvotu
+                <img
+                  src={thumbUrl(b.coverUrl)}
+                  alt=""
+                  loading="lazy"
+                  width={88}
+                  height={88}
+                  className="size-22 rounded-[14px] bg-sea-50 object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  data-surface={b.surfaceType}
+                  className="surface-tile size-22 rounded-[14px]"
+                />
+              )}
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="flex items-start justify-between gap-2">
+                  <span className="min-w-0 font-display text-[19px]/[1.2] font-bold">
+                    {beachName(b, locale)}
+                  </span>
                   {b.ratingCount > 0 ? (
-                    <span className="font-medium text-amber-600">
-                      ★ {b.ratingAvg.toFixed(1)}
-                      <span className="mx-1 text-sea-800/40">·</span>
+                    <span className="flex shrink-0 items-center gap-1 font-semibold">
+                      <Icon name="star" size={16} className="text-star" />
+                      {b.ratingAvg.toFixed(1)}
                     </span>
                   ) : (
-                    /* Bez recenzija: indeks iz vlastitih podataka, u boji popisa (ne amber),
-                       da se na prvi pogled razlikuje od prave ocjene posjetitelja. */
-                    <span className="font-medium text-sea-800/80">
+                    /* Bez recenzija: indeks iz vlastitih podataka, bez zvjezdice, da se ne
+                       čita kao ocjena posjetitelja. */
+                    <span className="shrink-0 text-[13px]/6 text-muted">
                       {t('qualityIndexShort', { score: qualityIndex(b) })}
-                      <span className="mx-1 text-sea-800/40">·</span>
                     </span>
                   )}
-                  {b.surfaceType ? tSurface(b.surfaceType) : t('surfaceUnknown')}
-                  {b.municipality ? ` · ${b.municipality}` : ''}
+                </span>
+                <span className="truncate text-sm text-muted">
+                  {[b.surfaceType ? tSurface(b.surfaceType) : null, b.municipality ?? b.region]
+                    .filter(Boolean)
+                    .join(', ') || t('surfaceUnknown')}
+                </span>
+                <span className="flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px]">
+                  {showDistance && b.distanceKm != null && (
+                    <span className="font-semibold">{formatDistance(b.distanceKm)}</span>
+                  )}
+                  {/* Gužva uživo: vidljiva odmah u popisu, ne tek nakon otvaranja plaže. */}
+                  {crowd && (
+                    <span
+                      className={`flex items-center gap-1.5 font-semibold ${CROWD_TEXT[crowd]}`}
+                    >
+                      <CrowdMeter level={crowd} />
+                      <span className="sr-only">{t('crowdLegend')}: </span>
+                      {tCrowd(crowd)}
+                    </span>
+                  )}
+                  {b.seaAssessment && (
+                    <span className="flex items-center gap-1.5 text-muted">
+                      <Icon name="wave" size={16} />
+                      {t('seaShort', { assessment: tSea(b.seaAssessment).toLowerCase() })}
+                    </span>
+                  )}
                 </span>
               </span>
-              {/* Gužva uživo — vidljiva odmah u popisu, ne tek nakon otvaranja plaže. */}
-              {crowd && (
-                <span
-                  className="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium text-white"
-                  style={{ background: crowdColor(crowd) }}
-                >
-                  {tCrowd(crowd)}
-                </span>
-              )}
-              {showDistance && b.distanceKm != null && (
-                <span className="shrink-0 rounded-full bg-sea-100 px-2 py-0.5 text-xs font-medium text-sea-800">
-                  {formatDistance(b.distanceKm)}
-                </span>
-              )}
             </button>
           </li>
         );

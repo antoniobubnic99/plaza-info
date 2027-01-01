@@ -52,17 +52,17 @@ export default function PhotosSection({ beachId, beachName, initialPhotos }: Pho
               : null;
 
   return (
-    <section aria-labelledby="photos-heading" className="mt-8">
-      <h2 id="photos-heading" className="text-lg font-semibold text-sea-950">
+    <section aria-labelledby="photos-heading" >
+      <h2 id="photos-heading" className="text-[21px] font-bold">
         {t('heading')}
       </h2>
 
       {initialPhotos.length === 0 ? (
-        <p className="mt-2 text-sm text-sea-800/70">{t('empty')}</p>
+        <p className="mt-2 text-sm text-muted">{t('empty')}</p>
       ) : (
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <ul className="mt-3 grid grid-cols-2 gap-2.5">
           {initialPhotos.map((p, i) => (
-            <li key={p.id} className="overflow-hidden rounded-lg border border-sea-100 bg-sea-50">
+            <li key={p.id} className="overflow-hidden rounded-[14px] bg-sea-50">
               <button
                 type="button"
                 onClick={() => setLightboxIndex(i)}
@@ -86,11 +86,11 @@ export default function PhotosSection({ beachId, beachName, initialPhotos }: Pho
       )}
 
       {/* Upload */}
-      <div className="mt-5 rounded-lg bg-sea-50/60 p-4">
-        <p className="text-sm font-medium text-sea-950">{t('addTitle')}</p>
+      <div className="mt-6 rounded-2xl bg-sea-50 p-4">
+        <p className="font-display text-lg font-bold">{t('addTitle')}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <AuthButton />
-          <span className="text-[11px] leading-tight text-sea-800/55">{tAuth('requiredNote')}</span>
+          <span className="text-xs leading-tight text-muted">{tAuth('requiredNote')}</span>
         </div>
         <input
           ref={inputRef}
@@ -98,23 +98,23 @@ export default function PhotosSection({ beachId, beachName, initialPhotos }: Pho
           accept={ACCEPT}
           disabled={state === 'sending' || signedIn === false}
           onChange={(e) => handleFile(e.target.files?.[0])}
-          className="mt-2 block w-full text-sm text-sea-800 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-sea-600 file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-sea-800 disabled:opacity-50"
+          className="mt-2 block w-full text-sm text-sea-800 file:mr-3 file:cursor-pointer file:rounded-xl file:border-0 file:bg-sea-600 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-white hover:file:bg-sea-800 disabled:opacity-50"
         />
         <div className="mt-3 min-h-5 text-xs">
-          {state === 'sending' && <span className="text-sea-800/70">{t('sending')}</span>}
+          {state === 'sending' && <span className="text-muted">{t('sending')}</span>}
           {state === 'ok' && <span className="text-crowd-empty">{statusMessage}</span>}
           {(state === 'auth' ||
             state === 'too_large' ||
             state === 'unsupported' ||
             state === 'rate_limited' ||
-            state === 'error') && <span className="text-red-600">{statusMessage}</span>}
+            state === 'error') && <span className="text-crowd-packed">{statusMessage}</span>}
           {/* Kad se zna da nema prijave, reci to prije odabira datoteke — a ne tek
               nakon što korisnik odabere fotku i dobije odbijenicu. */}
           {state === 'idle' && signedIn === false && (
-            <span className="text-sea-800/70">{tAuth('mustSignIn')}</span>
+            <span className="text-muted">{tAuth('mustSignIn')}</span>
           )}
         </div>
-        <p className="mt-1 text-[11px] leading-tight text-sea-800/55">{t('moderationNote')}</p>
+        <p className="mt-1 text-xs leading-tight text-muted">{t('moderationNote')}</p>
       </div>
 
       {lightboxIndex !== null && (

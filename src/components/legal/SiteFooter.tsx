@@ -30,16 +30,14 @@ export default function SiteFooter({ variant = 'page' }: SiteFooterProps) {
 
   if (variant === 'compact') {
     return (
-      <footer className="shrink-0 border-t border-sea-100 px-4 py-2.5 text-[11px] leading-relaxed text-sea-800/60">
-        <nav className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <footer className="shrink-0 border-t border-sea-100 px-5 pb-24 pt-4 text-[13px] md:pb-4 leading-relaxed text-muted">
+        <nav className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link href="/privatnost" className="hover:underline">
             {t('privacy')}
           </Link>
-          <span aria-hidden>·</span>
           <Link href="/uvjeti" className="hover:underline">
             {t('terms')}
           </Link>
-          <span aria-hidden>·</span>
           <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">
             {t('copyright')}
           </a>
@@ -50,21 +48,15 @@ export default function SiteFooter({ variant = 'page' }: SiteFooterProps) {
   }
 
   return (
-    <footer className="mt-12 border-t border-sea-100 pt-6 text-xs leading-relaxed text-sea-800/70">
-      <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium text-sea-800">
+    <footer className="mt-12 border-t border-sea-100 pt-6 text-xs leading-relaxed text-muted">
+      <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium text-sea-800">
         <Link href="/privatnost" className="hover:underline">
           {t('privacy')}
         </Link>
-        <span aria-hidden className="text-sea-800/30">
-          ·
-        </span>
-        <Link href="/uvjeti" className="hover:underline">
+                <Link href="/uvjeti" className="hover:underline">
           {t('terms')}
         </Link>
-        <span aria-hidden className="text-sea-800/30">
-          ·
-        </span>
-        <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">
+                <a href={`mailto:${CONTACT_EMAIL}`} className="hover:underline">
           {t('copyright')}
         </a>
       </nav>
@@ -72,7 +64,7 @@ export default function SiteFooter({ variant = 'page' }: SiteFooterProps) {
         {t('osmLicense')} {osmLink}
       </p>
       <p className="mt-1">{t('sources')}</p>
-      <p className="mt-3 text-sea-800/50">{t('rights', { year })}</p>
+      <p className="mt-3 text-muted">{t('rights', { year })}</p>
     </footer>
   );
 }

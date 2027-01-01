@@ -15,6 +15,7 @@ import {
 import { submitPhoto } from '@/lib/photos';
 import { ALLOWED_PHOTO_TYPES } from '@/lib/photoConfig';
 import AuthButton from '@/components/auth/AuthButton';
+import Icon from '@/components/ui/Icon';
 import type { PickedPoint } from './LocationPicker';
 
 // LocationPicker koristi MapLibre (window/WebGL) → bez SSR-a.
@@ -210,7 +211,7 @@ export default function SubmitBeachForm({
           onChange={(e) => setPriceText(e.target.value)}
           maxLength={120}
           disabled={feeStatus !== 'paid'}
-          className={`mt-1 ${field} disabled:bg-sea-50 disabled:text-sea-800/50`}
+          className={`mt-1 ${field} disabled:bg-sea-50 disabled:text-muted`}
           placeholder={t('parkingPricePlaceholder')}
         />
       </div>
@@ -234,12 +235,12 @@ export default function SubmitBeachForm({
     return (
       <div className="rounded-xl bg-crowd-empty/10 p-6 text-center ring-1 ring-crowd-empty/30">
         <p className="text-base font-semibold text-sea-950">{t('thanksTitle')}</p>
-        <p className="mt-1 text-sm text-sea-800/80">{t('thanksBody')}</p>
-        {photoWarning && <p className="mt-2 text-xs text-red-600">{photoWarning}</p>}
+        <p className="mt-1 text-sm text-muted">{t('thanksBody')}</p>
+        {photoWarning && <p className="mt-2 text-xs text-crowd-packed">{photoWarning}</p>}
         <button
           type="button"
           onClick={() => setState('idle')}
-          className="mt-4 rounded-full bg-sea-600 px-4 py-2 text-sm font-medium text-white hover:bg-sea-800"
+          className="btn btn-primary mt-4"
         >
           {t('addAnother')}
         </button>
@@ -250,21 +251,21 @@ export default function SubmitBeachForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {/* Prijava (obavezno) */}
-      <div className="rounded-lg bg-sea-50/60 p-3">
+      <div className="rounded-lg bg-sea-50 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <AuthButton />
-          <span className="text-[11px] leading-tight text-sea-800/70">{t('authNote')}</span>
+          <span className="text-xs leading-tight text-muted">{t('authNote')}</span>
         </div>
       </div>
 
       {isParking ? (
         <>
-          <p className="text-sm text-sea-800/80">
+          <p className="text-sm text-muted">
             {t('parkingIntro', { beach: targetBeachName ?? '' })}
           </p>
           <div>
             <span className={labelCls}>{t('parkingLocation')} *</span>
-            <p className="mb-2 text-xs text-sea-800/60">{t('mapHint')}</p>
+            <p className="mb-2 text-xs text-muted">{t('mapHint')}</p>
             <LocationPicker
               value={parkingPoint}
               onChange={setParkingPoint}
@@ -279,13 +280,13 @@ export default function SubmitBeachForm({
             <label htmlFor="sb-parking-photo" className={labelCls}>
               {t('parkingPhoto')}
             </label>
-            <p className="mb-2 text-xs text-sea-800/60">{t('parkingPhotoHint')}</p>
+            <p className="mb-2 text-xs text-muted">{t('parkingPhotoHint')}</p>
             <input
               id="sb-parking-photo"
               type="file"
               accept={PHOTO_ACCEPT}
               onChange={(e) => setParkingPhoto(e.target.files?.[0] ?? null)}
-              className="block w-full text-sm text-sea-800 file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-sea-600 file:px-4 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-sea-800"
+              className="block w-full text-sm text-sea-800 file:mr-3 file:cursor-pointer file:rounded-xl file:border-0 file:bg-sea-600 file:px-4 file:py-2.5 file:text-sm file:font-medium file:text-white hover:file:bg-sea-800"
             />
           </div>
         </>
@@ -404,7 +405,7 @@ export default function SubmitBeachForm({
               ocjenu, da se pogrešan klik ne mora slati kao „mišljenje". */}
           <div>
             <span className={labelCls}>{t('rating')}</span>
-            <p className="mb-1 text-xs text-sea-800/60">{t('ratingHint')}</p>
+            <p className="mb-1 text-xs text-muted">{t('ratingHint')}</p>
             <div className="flex items-center gap-1" role="radiogroup" aria-label={t('rating')}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -416,14 +417,14 @@ export default function SubmitBeachForm({
                   onClick={() => setRating((prev) => (prev === n ? 0 : n))}
                   onMouseEnter={() => setRatingHover(n)}
                   onMouseLeave={() => setRatingHover(0)}
-                  className="text-2xl leading-none transition"
-                  style={{ color: (ratingHover || rating) >= n ? '#f59e0b' : '#bcd3e6' }}
+                  className="grid size-11 place-items-center"
+                  style={{ color: `var(--color-${(ratingHover || rating) >= n ? 'star' : 'sea-200'})` }}
                 >
-                  ★
+                  <Icon name="star" size={28} />
                 </button>
               ))}
               {rating > 0 && (
-                <span className="ml-2 text-xs text-sea-800/60">{t('ratingClear')}</span>
+                <span className="ml-2 text-xs text-muted">{t('ratingClear')}</span>
               )}
             </div>
           </div>
@@ -439,7 +440,7 @@ export default function SubmitBeachForm({
                     type="button"
                     aria-pressed={on}
                     onClick={() => setAmenities((p) => ({ ...p, [am]: !p[am] }))}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                    className={`min-h-10 rounded-xl px-3.5 text-sm font-medium ${
                       on
                         ? 'bg-sea-600 text-white'
                         : 'border border-sea-200 text-sea-800 hover:bg-sea-50'
@@ -463,7 +464,7 @@ export default function SubmitBeachForm({
                     type="button"
                     aria-pressed={on}
                     onClick={() => setFlags((p) => ({ ...p, [fl]: !p[fl] }))}
-                    className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                    className={`min-h-10 rounded-xl px-3.5 text-sm font-medium ${
                       on
                         ? 'bg-sea-600 text-white'
                         : 'border border-sea-200 text-sea-800 hover:bg-sea-50'
@@ -478,13 +479,13 @@ export default function SubmitBeachForm({
 
           <div>
             <span className={labelCls}>{t('beachLocation')} *</span>
-            <p className="mb-2 text-xs text-sea-800/60">{t('mapHint')}</p>
+            <p className="mb-2 text-xs text-muted">{t('mapHint')}</p>
             <LocationPicker value={beachPoint} onChange={setBeachPoint} markerColor={BEACH_MARKER} />
           </div>
 
           <div>
             <span className={labelCls}>{t('parkingOptional')}</span>
-            <p className="mb-2 text-xs text-sea-800/60">{t('parkingOptionalHint')}</p>
+            <p className="mb-2 text-xs text-muted">{t('parkingOptionalHint')}</p>
             <LocationPicker
               value={parkingPoint}
               onChange={setParkingPoint}
@@ -499,17 +500,17 @@ export default function SubmitBeachForm({
         <button
           type="submit"
           disabled={!canSubmit || state === 'sending' || signedIn === false}
-          className="rounded-full bg-sea-600 px-5 py-2 text-sm font-medium text-white hover:bg-sea-800 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {state === 'sending' ? t('sending') : t('submit')}
         </button>
-        {signedIn === false && <span className="text-xs text-sea-800/70">{t('mustSignIn')}</span>}
-        {state === 'auth' && <span className="text-xs text-red-600">{t('mustSignIn')}</span>}
-        {state === 'rate' && <span className="text-xs text-red-600">{t('rateLimited')}</span>}
-        {state === 'error' && <span className="text-xs text-red-600">{t('error')}</span>}
+        {signedIn === false && <span className="text-xs text-muted">{t('mustSignIn')}</span>}
+        {state === 'auth' && <span className="text-xs text-crowd-packed">{t('mustSignIn')}</span>}
+        {state === 'rate' && <span className="text-xs text-crowd-packed">{t('rateLimited')}</span>}
+        {state === 'error' && <span className="text-xs text-crowd-packed">{t('error')}</span>}
       </div>
 
-      <p className="text-[11px] leading-tight text-sea-800/60">{t('moderationNote')}</p>
+      <p className="text-xs leading-tight text-muted">{t('moderationNote')}</p>
     </form>
   );
 }

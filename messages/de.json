@@ -15,13 +15,13 @@
     "nearMe": "Strände in meiner Nähe"
   },
   "Map": {
-    "searchPlaceholder": "Strand, Ort suchen…",
+    "searchPlaceholder": "Strand oder Ort eingeben",
     "nearMe": "In meiner Nähe",
     "locating": "Standort wird ermittelt…",
     "geoError": "Standort konnte nicht ermittelt werden. Prüfe die Berechtigungen.",
     "geoUnsupported": "Standortbestimmung wird auf diesem Gerät nicht unterstützt.",
     "resultsCount": "{count, plural, =0 {Keine Strände} one {# Strand} other {# Strände}}",
-    "resetFilters": "Zurücksetzen",
+    "resetFilters": "Filter löschen",
     "noResults": "Keine Strände entsprechen diesen Filtern.",
     "surfaceUnknown": "Untergrund unbekannt",
     "close": "Schließen",
@@ -38,9 +38,27 @@
     "placeKind_region": "Gespanschaft",
     "placeBeachCount": "{count, plural, one {# Strand} other {# Strände}}",
     "clearRegion": "Gespanschaftsfilter entfernen",
-    "submitBeach": "＋ Strand hinzufügen",
+    "submitBeach": "Strand melden",
     "crowdLegend": "Andrang",
-    "qualityIndexShort": "Index {score}"
+    "qualityIndexShort": "Index {score}",
+    "heroTitle": "Wohin zum Baden?",
+    "heroAlt": "Strand aus der Luft, dahinter Bucht und Stadt",
+    "nearMeLong": "Strände in meiner Nähe",
+    "clearSearch": "Suche löschen",
+    "searchEmpty": "Dieser Strand fehlt noch in der Liste.",
+    "filters": "Filter",
+    "filtersCount": "Filter ({count})",
+    "showResults": "{count, plural, one {# Strand anzeigen} other {# Strände anzeigen}}",
+    "ratingFrom": "ab {rating, number}",
+    "clearPlace": "Ort entfernen: {place}",
+    "seaShort": "Wasser: {assessment}",
+    "listPopular": "Beliebteste Strände",
+    "listNear": "Strände in deiner Nähe",
+    "listAround": "In der Nähe von {place}",
+    "listRegion": "{region}",
+    "listResults": "Gefundene Strände",
+    "showMap": "Karte",
+    "showList": "Liste"
   },
   "Surface": {
     "sand": "Sand",
@@ -59,10 +77,11 @@
     "packed": "Voll",
     "question": "Andrang jetzt:",
     "beFirst": "Noch hat niemand den Andrang gemeldet — sei der oder die Erste.",
-    "thanks": "Danke für deine Meldung!"
+    "thanks": "Danke für deine Meldung!",
+    "error": "Meldung nicht gesendet. Versuche es erneut."
   },
   "Beach": {
-    "backToMap": "← Alle Strände",
+    "backToMap": "Alle Strände",
     "heroAlt": "Foto des Strandes {name}",
     "aboutHeading": "Über den Strand",
     "noDescription": "Für diesen Strand gibt es noch keine Beschreibung.",
@@ -88,7 +107,20 @@
     "addParking": "Parkplatz hinzufügen",
     "fixParking": "Parkplatz korrigieren",
     "metaDescription": "{name} — {surface, select, sand {Sandstrand} pebble {Kiesstrand} rock {Felsenstrand} concrete {Betonstrand} other {Badestrand}} in {place}. Badewasserqualität, Andrang live und Route auf PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface, select, sand {Sandstrand} pebble {Kiesstrand} rock {Felsenstrand} concrete {Betonstrand} other {Badestrand}} an der Adria. Badewasserqualität, Andrang live und Route auf PlažaInfo."
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {Sandstrand} pebble {Kiesstrand} rock {Felsenstrand} concrete {Betonstrand} other {Badestrand}} an der Adria. Badewasserqualität, Andrang live und Route auf PlažaInfo.",
+    "tabOverview": "Übersicht",
+    "tabReviews": "Bewertungen",
+    "tabPhotos": "Fotos",
+    "tabCount": "{label} ({count})",
+    "photoCount": "{count, plural, one {# Foto} other {# Fotos}}",
+    "noReviews": "Noch keine Bewertungen",
+    "unknown": "Unbekannt",
+    "crowdNone": "Keine aktuelle Meldung",
+    "seaNone": "Keine offizielle Messung",
+    "directionsShort": "Route",
+    "reportCrowd": "Andrang melden",
+    "crowdAsk": "Wie voll ist es gerade?",
+    "viewOnOsm": "In OpenStreetMap öffnen"
   },
   "Amenities": {
     "showers": "Duschen",
@@ -362,5 +394,15 @@
   "NotFound": {
     "title": "Seite nicht gefunden",
     "back": "Zur Startseite"
+  },
+  "Nearby": {
+    "heading": "Was am nächsten ist",
+    "note": "Luftlinie vom Strand, der Balken reicht bis {m} m.",
+    "parking": "Parkplatz",
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "wc": "Toilette",
+    "shower": "Dusche",
+    "missing": "In OpenStreetMap im Umkreis von 1,5 km nicht erfasst: {list}."
   }
 }

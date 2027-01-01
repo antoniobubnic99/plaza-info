@@ -15,13 +15,13 @@
     "nearMe": "Plages près de moi"
   },
   "Map": {
-    "searchPlaceholder": "Rechercher une plage, un lieu…",
+    "searchPlaceholder": "Saisissez une plage ou un lieu",
     "nearMe": "Près de moi",
     "locating": "Localisation…",
     "geoError": "Impossible d'obtenir votre position. Vérifiez les autorisations.",
     "geoUnsupported": "La géolocalisation n'est pas prise en charge sur cet appareil.",
     "resultsCount": "{count, plural, =0 {Aucune plage} one {# plage} other {# plages}}",
-    "resetFilters": "Effacer",
+    "resetFilters": "Effacer les filtres",
     "noResults": "Aucune plage ne correspond à ces filtres.",
     "surfaceUnknown": "Revêtement inconnu",
     "close": "Fermer",
@@ -38,9 +38,27 @@
     "placeKind_region": "Comitat",
     "placeBeachCount": "{count, plural, one {# plage} other {# plages}}",
     "clearRegion": "Retirer le filtre de comitat",
-    "submitBeach": "＋ Ajouter une plage",
+    "submitBeach": "Ajouter une plage",
     "crowdLegend": "Affluence",
-    "qualityIndexShort": "Indice {score}"
+    "qualityIndexShort": "Indice {score}",
+    "heroTitle": "Où se baigner ?",
+    "heroAlt": "Plage vue du ciel, avec la baie et la ville derrière",
+    "nearMeLong": "Plages près de moi",
+    "clearSearch": "Effacer la recherche",
+    "searchEmpty": "Cette plage n’est pas encore dans la liste.",
+    "filters": "Filtres",
+    "filtersCount": "Filtres ({count})",
+    "showResults": "{count, plural, one {Afficher # plage} other {Afficher # plages}}",
+    "ratingFrom": "{rating, number} et plus",
+    "clearPlace": "Retirer le lieu : {place}",
+    "seaShort": "Eau : {assessment}",
+    "listPopular": "Plages les plus populaires",
+    "listNear": "Plages près de vous",
+    "listAround": "Près de {place}",
+    "listRegion": "{region}",
+    "listResults": "Plages trouvées",
+    "showMap": "Carte",
+    "showList": "Liste"
   },
   "Surface": {
     "sand": "Sable",
@@ -59,10 +77,11 @@
     "packed": "Bondée",
     "question": "Affluence actuelle :",
     "beFirst": "Personne n'a encore signalé l'affluence — soyez le premier.",
-    "thanks": "Merci pour votre signalement !"
+    "thanks": "Merci pour votre signalement !",
+    "error": "Signalement non envoyé. Réessayez."
   },
   "Beach": {
-    "backToMap": "← Toutes les plages",
+    "backToMap": "Toutes les plages",
     "heroAlt": "Photo de la plage {name}",
     "aboutHeading": "À propos de la plage",
     "noDescription": "Aucune description de cette plage n'est encore disponible.",
@@ -88,7 +107,20 @@
     "addParking": "Ajouter un parking",
     "fixParking": "Corriger le parking",
     "metaDescription": "{name} — {surface, select, sand {plage de sable} pebble {plage de galets} rock {plage rocheuse} concrete {plage bétonnée} other {plage}} à {place}. Qualité de l'eau, affluence en direct et itinéraire sur PlažaInfo.",
-    "metaDescriptionNoPlace": "{name} — {surface, select, sand {plage de sable} pebble {plage de galets} rock {plage rocheuse} concrete {plage bétonnée} other {plage}} sur l'Adriatique. Qualité de l'eau, affluence en direct et itinéraire sur PlažaInfo."
+    "metaDescriptionNoPlace": "{name} — {surface, select, sand {plage de sable} pebble {plage de galets} rock {plage rocheuse} concrete {plage bétonnée} other {plage}} sur l'Adriatique. Qualité de l'eau, affluence en direct et itinéraire sur PlažaInfo.",
+    "tabOverview": "Aperçu",
+    "tabReviews": "Avis",
+    "tabPhotos": "Photos",
+    "tabCount": "{label} ({count})",
+    "photoCount": "{count, plural, one {# photo} other {# photos}}",
+    "noReviews": "Pas encore d’avis",
+    "unknown": "Inconnu",
+    "crowdNone": "Aucun signalement récent",
+    "seaNone": "Aucune mesure officielle",
+    "directionsShort": "Itinéraire",
+    "reportCrowd": "Signaler l’affluence",
+    "crowdAsk": "Y a-t-il du monde ?",
+    "viewOnOsm": "Ouvrir dans OpenStreetMap"
   },
   "Amenities": {
     "showers": "Douches",
@@ -362,5 +394,15 @@
   "NotFound": {
     "title": "Page introuvable",
     "back": "Retour à l'accueil"
+  },
+  "Nearby": {
+    "heading": "Le plus proche",
+    "note": "Distance à vol d’oiseau, la barre va jusqu’à {m} m.",
+    "parking": "Parking",
+    "cafe": "Café",
+    "restaurant": "Restaurant",
+    "wc": "Toilettes",
+    "shower": "Douche",
+    "missing": "Non répertorié dans OpenStreetMap à moins de 1,5 km : {list}."
   }
 }
