@@ -5,6 +5,8 @@
 export interface GeoPoint {
   lat: number;
   lng: number;
+  /** Nepreciznost u metrima (Geolocation API). */
+  accuracy: number;
 }
 
 export type GeoFailure = 'unsupported' | 'denied';
@@ -23,7 +25,12 @@ export function locateOnce(): Promise<GeoPoint> {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (pos) =>
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        }),
       () => reject('denied' as GeoFailure),
       GEO_OPTIONS,
     );

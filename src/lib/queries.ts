@@ -107,20 +107,40 @@ export async function getBeachSeaQuality(
   };
 }
 
+/** Trenutna gužva na plaži, izračunata iz svih prijava u zadnja 2 sata. */
+export interface CrowdReportSummary {
+  level: CrowdLevel;
+  reporters: number; // različitih uređaja
+  onSiteReporters: number; // od toga s potvrđenom lokacijom
+  lastReportedAt: string; // ISO timestamptz
+}
+
 /**
- * Zadnja prijavljena razina gužve po plaži (RPC `latest_crowd_levels`, default prozor 2h).
- * Vraća mapu beachId → razina. Prazno ako nema prijava ili Supabase nije konfiguriran.
+ * Trenutna gužva po plaži (RPC `crowd_now`, 0015). Vraća mapu beachId → sažetak.
+ * Greška se BACA, a ne pretvara u praznu mapu: „ne znamo" i „nema prijava" nisu isto,
+ * pa crowdStore kod kvara zadrži zadnje poznato stanje.
  */
-export async function getLatestCrowdLevels(): Promise<Record<string, CrowdLevel>> {
+export async function getCrowdNow(): Promise<Record<string, CrowdReportSummary>> {
   if (!supabase) return {};
-  const { data, error } = await supabase.rpc('latest_crowd_levels', {});
+  const { data, error } = await supabase.rpc('crowd_now');
   if (error) {
-    console.error('[queries] getLatestCrowdLevels:', error.message);
-    return {};
+    console.error('[queries] getCrowdNow:', error.message);
+    throw new Error(error.message);
   }
-  const map: Record<string, CrowdLevel> = {};
-  for (const row of (data ?? []) as { beach_id: string; level: CrowdLevel }[]) {
-    map[row.beach_id] = row.level;
+  const map: Record<string, CrowdReportSummary> = {};
+  for (const row of (data ?? []) as {
+    beach_id: string;
+    level: CrowdLevel;
+    reporters: number;
+    on_site_reporters: number;
+    last_reported_at: string;
+  }[]) {
+    map[row.beach_id] = {
+      level: row.level,
+      reporters: row.reporters,
+      onSiteReporters: row.on_site_reporters,
+      lastReportedAt: row.last_reported_at,
+    };
   }
   return map;
 }
