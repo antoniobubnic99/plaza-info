@@ -8,6 +8,8 @@ import { supabaseAdmin } from './supabaseAdmin';
 /** Kvote po ruti: koliko zahtjeva po IP-u unutar koliko sekundi. */
 export const RATE_LIMITS = {
   crowd: { limit: 20, windowSeconds: 600 },
+  // Po IP-u I plaži; dovoljno blago za više gostiju na istom hotelskom Wi-Fiju.
+  'crowd-beach': { limit: 12, windowSeconds: 600 },
   reviews: { limit: 5, windowSeconds: 600 },
   photos: { limit: 5, windowSeconds: 1800 },
   submissions: { limit: 5, windowSeconds: 3600 },
@@ -26,10 +28,10 @@ export interface RateLimitResult {
  * Pseudonimni identifikator klijenta. Hashira se jer sirovi IP nije potreban za
  * brojanje, a njegovo spremanje bi stvorilo evidenciju posjetitelja.
  */
-function identify(request: Request): string {
+function identify(request: Request, scope = ''): string {
   const forwarded = request.headers.get('x-forwarded-for') ?? '';
   const ip = forwarded.split(',')[0]?.trim() || request.headers.get('x-real-ip') || 'unknown';
-  return createHash('sha256').update(ip).digest('hex').slice(0, 32);
+  return createHash('sha256').update(ip + scope).digest('hex').slice(0, 32);
 }
 
 /**
@@ -41,6 +43,8 @@ function identify(request: Request): string {
 export async function checkRateLimit(
   request: Request,
   bucket: RateLimitBucket,
+  /** Suzi kvotu na jedan predmet (npr. id plaže). */
+  scope?: string,
 ): Promise<RateLimitResult> {
   const { limit, windowSeconds } = RATE_LIMITS[bucket];
   const pass: RateLimitResult = { allowed: true, remaining: limit, retryAfterSeconds: 0 };
@@ -49,7 +53,7 @@ export async function checkRateLimit(
 
   const { data, error } = await supabaseAdmin.rpc('hit_rate_limit', {
     p_bucket: bucket,
-    p_ident: identify(request),
+    p_ident: identify(request, scope),
     p_limit: limit,
     p_window_seconds: windowSeconds,
   });

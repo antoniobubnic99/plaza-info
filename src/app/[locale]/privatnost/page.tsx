@@ -89,6 +89,7 @@ export default async function PrivacyPage({
             <li>{t('retentionRejected')}</li>
             <li>{t('retentionAccount')}</li>
             <li>{t('retentionTechnical')}</li>
+            <li>{t('retentionCrowd')}</li>
           </ul>
         </section>
 

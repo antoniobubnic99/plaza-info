@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
 import { contentLang, intlLocale } from '@/i18n/locales';
-import { beachName, type Beach, type CrowdLevel } from '@/lib/beaches';
-import { crowdColor, formatDistance, qualityIndex, seaQualityColor } from '@/lib/beachFilters';
+import { beachName, type Beach } from '@/lib/beaches';
+import { formatDistance, qualityIndex, seaQualityColor } from '@/lib/beachFilters';
 import {
   getBeachPhotos,
   getBeachReviews,
@@ -14,16 +14,15 @@ import {
   type BeachReview,
   type SeaQualitySample,
 } from '@/lib/queries';
-import { reportCrowd } from '@/lib/crowd';
-import { setLocalCrowdLevel, useCrowdLevels } from '@/lib/crowdStore';
+import { useCrowdLevels } from '@/lib/crowdStore';
 import OsmAttribution from '@/components/legal/OsmAttribution';
+import CrowdReport from './CrowdReport';
 import type { MapFocus } from './MapView';
 import PhotosSection from './PhotosSection';
 import PhotoCredit from './PhotoCredit';
 import ReviewsSection from './ReviewsSection';
 import SubmitBeachForm from './SubmitBeachForm';
 
-const CROWD_LEVELS: CrowdLevel[] = ['empty', 'moderate', 'packed'];
 const AMENITY_KEYS = ['showers', 'wc', 'bar', 'loungers', 'lifeguard'] as const;
 const FLAG_KEYS = ['dogs', 'nudist', 'accessible'] as const;
 
@@ -67,7 +66,6 @@ export default function BeachDetailPanel({
   const tSurface = useTranslations('Surface');
   const tFlags = useTranslations('Flags');
   const tAmenities = useTranslations('Amenities');
-  const tCrowd = useTranslations('Crowd');
   const tSea = useTranslations('SeaQuality');
   const tParking = useTranslations('Parking');
 
@@ -91,10 +89,8 @@ export default function BeachDetailPanel({
   const [sea, setSea] = useState<SeaQualitySample | null>(initialSeaQuality ?? null);
   const [photos, setPhotos] = useState<BeachPhoto[]>(initialPhotos ?? []);
   const [reviews, setReviews] = useState<BeachReview[]>(initialReviews ?? []);
-  // Živa gužva za ovu plažu — iz dijeljenog izvora (RPC vraća sve plaže, uzmi svoju).
+  // Živa gužva za ovu plažu (boja markera na mini-karti) — iz dijeljenog izvora.
   const crowd = useCrowdLevels()[beach.id] ?? null;
-  const [reporting, setReporting] = useState(false);
-  const [reported, setReported] = useState(false);
   const [shared, setShared] = useState(false);
   const [showParkingForm, setShowParkingForm] = useState(false);
 
@@ -140,18 +136,6 @@ export default function BeachDetailPanel({
     zoom: 14,
     nonce: Date.now(),
   }));
-
-  async function handleReport(level: CrowdLevel) {
-    if (reporting) return;
-    setReporting(true);
-    const ok = await reportCrowd(beach.id, level, null);
-    setReporting(false);
-    if (ok) {
-      // Optimistično u dijeljeni izvor → osvježi i marker na karti, ne samo panel.
-      setLocalCrowdLevel(beach.id, level);
-      setReported(true);
-    }
-  }
 
   async function handleShare() {
     const url = `${window.location.origin}/${locale}/plaza/${beach.slug}`;
@@ -300,49 +284,7 @@ export default function BeachDetailPanel({
         )}
 
         {/* Živa gužva (crowdsourced) */}
-        <section
-          aria-labelledby="crowd-heading"
-          className="mt-6 rounded-2xl bg-sea-50/60 p-4 ring-1 ring-sea-100"
-        >
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 id="crowd-heading" className="text-sm font-semibold text-sea-950">
-              {t('crowdHeading')}
-            </h2>
-            <span className="text-xs text-sea-800/60">{t('crowdNote')}</span>
-          </div>
-          {/* Bez ijedne prijave (točno stanje na ~840 od 844 plaža) prazan indikator se čita
-              kao „aplikacija je mrtva". Umjesto toga: poziv da korisnik bude prvi. */}
-          {crowd ? (
-            <p className="mt-1 text-xs font-medium text-sea-800/70">
-              {`${tCrowd('question')} ${tCrowd(crowd)}`}
-            </p>
-          ) : (
-            <p className="mt-1 text-xs font-medium text-sea-600">{tCrowd('beFirst')}</p>
-          )}
-          <div className="mt-2 flex gap-2">
-            {CROWD_LEVELS.map((lvl) => {
-              const isCurrent = crowd === lvl;
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => handleReport(lvl)}
-                  disabled={reporting}
-                  aria-pressed={isCurrent}
-                  className="flex-1 rounded-full px-3 py-2 text-sm font-medium text-white transition disabled:opacity-60"
-                  style={{
-                    background: crowdColor(lvl),
-                    outline: isCurrent ? '2px solid #0d2b4a' : 'none',
-                    outlineOffset: '1px',
-                  }}
-                >
-                  {tCrowd(lvl)}
-                </button>
-              );
-            })}
-          </div>
-          {reported && <p className="mt-2 text-xs text-crowd-empty">{tCrowd('thanks')}</p>}
-        </section>
+        <CrowdReport beachId={beach.id} />
 
         {/* Sadržaji + oznake (samo panel; stranica ih ima u <header>) */}
         {isPanel && (activeFlags.length > 0 || activeAmenities.length > 0) && (

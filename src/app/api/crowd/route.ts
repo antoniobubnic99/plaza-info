@@ -4,15 +4,22 @@ import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { checkRateLimit, tooManyRequests } from '@/lib/rateLimit';
 
 // Prijava gužve MORA ići serverski: crowd_reports nema anon/authenticated grant,
-// pa upis ide preko service_role (supabaseAdmin zaobilazi RLS).
+// a `report_crowd` (0015) smije zvati samo service_role.
 export const runtime = 'nodejs';
 
 const bodySchema = z.object({
   beachId: z.string().uuid(),
   level: z.enum(['empty', 'moderate', 'packed']),
-  deviceHash: z.string().min(8).max(128).optional(),
-  lat: z.number().min(-90).max(90).optional(),
-  lng: z.number().min(-180).max(180).optional(),
+  // Obavezno: po uređaju se broji samo zadnja prijava.
+  deviceHash: z.string().min(8).max(128),
+  // Samo kad posjetitelj potvrđuje da je na plaži. Koordinate se ne spremaju.
+  position: z
+    .object({
+      lat: z.number().min(-90).max(90),
+      lng: z.number().min(-180).max(180),
+      accuracy: z.number().min(0),
+    })
+    .optional(),
 });
 
 export async function POST(request: Request) {
@@ -38,20 +45,28 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-  const { beachId, level, deviceHash, lat, lng } = parsed.data;
+  const { beachId, level, deviceHash, position } = parsed.data;
 
-  const { error } = await supabaseAdmin.from('crowd_reports').insert({
-    beach_id: beachId,
-    level,
-    device_hash: deviceHash ?? null,
-    report_lat: lat ?? null,
-    report_lng: lng ?? null,
+  // Oznaku uređaja šalje klijent pa se može izmisliti — zato i kvota po IP-u za ovu plažu.
+  const beachRl = await checkRateLimit(request, 'crowd-beach', beachId);
+  if (!beachRl.allowed) return tooManyRequests(beachRl);
+
+  const { data, error } = await supabaseAdmin.rpc('report_crowd', {
+    p_beach_id: beachId,
+    p_level: level,
+    p_device_hash: deviceHash,
+    p_lat: position?.lat ?? null,
+    p_lng: position?.lng ?? null,
+    p_accuracy_m: position?.accuracy ?? null,
   });
 
   if (error) {
-    console.error('[api/crowd] insert:', error.message);
+    console.error('[api/crowd] report_crowd:', error.message);
     return NextResponse.json({ error: 'insert_failed' }, { status: 500 });
   }
+  if (data === null) {
+    return NextResponse.json({ error: 'beach_not_found' }, { status: 404 });
+  }
 
-  return NextResponse.json({ ok: true }, { status: 201 });
+  return NextResponse.json({ ok: true, onSite: data === true }, { status: 201 });
 }

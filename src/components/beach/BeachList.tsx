@@ -13,6 +13,8 @@ interface BeachListProps {
   locale: string;
   showDistance: boolean;
   crowdLevels: Record<string, CrowdLevel>;
+  /** Popis je poredan tako da su plaže bez svježe prijave gužve na kraju → ubaci razdjelnik. */
+  separateUnknownCrowd?: boolean;
 }
 
 export default function BeachList({
@@ -22,6 +24,7 @@ export default function BeachList({
   locale,
   showDistance,
   crowdLevels,
+  separateUnknownCrowd = false,
 }: BeachListProps) {
   const t = useTranslations('Map');
   const tSurface = useTranslations('Surface');
@@ -33,13 +36,20 @@ export default function BeachList({
     );
   }
 
+  const firstUnknown = separateUnknownCrowd ? beaches.findIndex((b) => !crowdLevels[b.id]) : -1;
+
   return (
     <ul className="divide-y divide-sea-100">
-      {beaches.map((b) => {
+      {beaches.map((b, i) => {
         const selected = b.id === selectedId;
         const crowd = crowdLevels[b.id];
         return (
           <li key={b.id}>
+            {i === firstUnknown && (
+              <p className="bg-sea-50 px-4 py-2 text-xs font-medium text-sea-800/70">
+                {tCrowd('unknownGroup', { count: beaches.length - firstUnknown })}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => onSelect(b.id)}

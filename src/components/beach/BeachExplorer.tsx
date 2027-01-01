@@ -132,13 +132,27 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
     [filters.query, placeIndex, beaches, locale],
   );
 
+  // Uz filter gužve na karti i u brojaču ostaju samo plaže sa svježom prijavom; ostale
+  // idu u zasebnu skupinu na dnu popisa — „ne znamo" se ne smije čitati kao „Prazno".
+  const crowdFilterOn = filters.crowds.length > 0;
+  const matched = useMemo(
+    () => (crowdFilterOn ? filtered.filter((b) => crowdLevels[b.id]) : filtered),
+    [crowdFilterOn, filtered, crowdLevels],
+  );
+
   const listBeaches = useMemo(() => {
     // Odabrano mjesto iz pretrage („u blizini grada Zadra") sortira po udaljenosti
     // od njegova središta; korisnikova lokacija ima prednost ako je aktivna.
     const anchor = nearActive && userLocation ? userLocation : placeAnchor;
-    if (anchor) return sortByDistance(filtered, anchor.lat, anchor.lng);
-    return sortByPopularity(filtered, locale); // default: najpopularnije prvo (0009)
-  }, [filtered, nearActive, userLocation, placeAnchor, locale]);
+    const sorted = anchor
+      ? sortByDistance(filtered, anchor.lat, anchor.lng)
+      : sortByPopularity(filtered, locale); // default: najpopularnije prvo (0009)
+    if (!crowdFilterOn) return sorted;
+    return [
+      ...sorted.filter((b) => crowdLevels[b.id]),
+      ...sorted.filter((b) => !crowdLevels[b.id]),
+    ];
+  }, [filtered, nearActive, userLocation, placeAnchor, locale, crowdFilterOn, crowdLevels]);
 
   const selectedBeach = useMemo(
     () => beaches.find((b) => b.id === selectedId) ?? null,
@@ -271,7 +285,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
           nearActive={nearActive}
           locating={locating}
           geoError={geoError}
-          resultCount={filtered.length}
+          resultCount={matched.length}
           coverage={coverage}
         />
 
@@ -283,6 +297,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
             locale={locale}
             showDistance={(nearActive && userLocation != null) || placeAnchor != null}
             crowdLevels={crowdLevels}
+            separateUnknownCrowd={crowdFilterOn}
           />
         </div>
 
@@ -321,7 +336,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
       {/* Zona 3 — karta */}
       <div className="relative h-[45vh] w-full shrink-0 md:h-full md:flex-1">
         <MapView
-          beaches={filtered}
+          beaches={matched}
           crowdLevels={crowdLevels}
           selectedId={selectedKind === 'beach' ? selectedId : null}
           onSelect={handleSelect}
