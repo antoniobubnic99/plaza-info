@@ -15,7 +15,7 @@ import {
   type BeachReview,
   type SeaQualitySample,
 } from '@/lib/queries';
-import { useCrowdLevels } from '@/lib/crowdStore';
+import { useCrowdInfo } from '@/lib/crowdStore';
 import OsmAttribution from '@/components/legal/OsmAttribution';
 import CrowdMeter from '@/components/ui/CrowdMeter';
 import Icon from '@/components/ui/Icon';
@@ -106,8 +106,9 @@ export default function BeachDetailPanel({
   const [photos, setPhotos] = useState<BeachPhoto[]>(initialPhotos ?? []);
   const [reviews, setReviews] = useState<BeachReview[]>(initialReviews ?? []);
   const [places, setPlaces] = useState<BeachPlace[]>(initialPlaces ?? []);
-  // Živa gužva za ovu plažu — iz dijeljenog izvora (RPC vraća sve plaže, uzmi svoju).
-  const crowd = useCrowdLevels()[beach.id] ?? null;
+  // Živa gužva za ovu plažu — iz dijeljenog izvora.
+  const crowdInfo = useCrowdInfo(beach.id);
+  const crowd = crowdInfo?.level ?? null;
   const [tab, setTab] = useState<Tab>('overview');
   const crowdRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -300,7 +301,17 @@ export default function BeachDetailPanel({
               </strong>
             </span>
             <span className="text-[13px] text-sea-950">
-              {crowd ? t('crowdNote') : t('crowdNone')}
+              {crowdInfo
+                ? [
+                    tCrowd('summary', { count: crowdInfo.reporters }),
+                    crowdInfo.onSiteReporters > 0
+                      ? tCrowd('onSite', { count: crowdInfo.onSiteReporters })
+                      : null,
+                    tCrowd('ago', { minutes: crowdInfo.minutesAgo }),
+                  ]
+                    .filter(Boolean)
+                    .join(', ')
+                : t('crowdNone')}
             </span>
           </div>
           <div className="flex min-w-0 flex-col gap-2 rounded-2xl bg-tint p-3.5">

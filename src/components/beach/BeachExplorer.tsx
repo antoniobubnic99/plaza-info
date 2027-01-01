@@ -145,13 +145,27 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
     [filters.query, placeIndex, beaches, locale],
   );
 
+  // Uz filter gužve na karti i u brojaču ostaju samo plaže sa svježom prijavom; ostale
+  // idu u zasebnu skupinu na dnu popisa — „ne znamo" se ne smije čitati kao „Prazno".
+  const crowdFilterOn = filters.crowds.length > 0;
+  const matched = useMemo(
+    () => (crowdFilterOn ? filtered.filter((b) => crowdLevels[b.id]) : filtered),
+    [crowdFilterOn, filtered, crowdLevels],
+  );
+
   const listBeaches = useMemo(() => {
     // Odabrano mjesto iz pretrage („u blizini grada Zadra") sortira po udaljenosti
     // od njegova središta; korisnikova lokacija ima prednost ako je aktivna.
     const anchor = nearActive && userLocation ? userLocation : placeAnchor;
-    if (anchor) return sortByDistance(filtered, anchor.lat, anchor.lng);
-    return sortByPopularity(filtered, locale); // default: najpopularnije prvo (0009)
-  }, [filtered, nearActive, userLocation, placeAnchor, locale]);
+    const sorted = anchor
+      ? sortByDistance(filtered, anchor.lat, anchor.lng)
+      : sortByPopularity(filtered, locale); // default: najpopularnije prvo (0009)
+    if (!crowdFilterOn) return sorted;
+    return [
+      ...sorted.filter((b) => crowdLevels[b.id]),
+      ...sorted.filter((b) => !crowdLevels[b.id]),
+    ];
+  }, [filtered, nearActive, userLocation, placeAnchor, locale, crowdFilterOn, crowdLevels]);
 
   const selectedBeach = useMemo(
     () => beaches.find((b) => b.id === selectedId) ?? null,
@@ -279,9 +293,9 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
             <span className="font-display text-[21px] font-extrabold tracking-tight">
               Plaža<span className="text-sea-600">Info</span>
             </span>
-            <nav className="flex items-center gap-2">
+            <nav className="flex items-center gap-2 max-[400px]:gap-0">
               <Link href="/prijava" className="btn btn-soft px-3">
-                <Icon name="plus" />
+                <Icon name="plus" className="max-[400px]:hidden" />
                 {t('submitBeach')}
               </Link>
               <LocaleSwitcher />
@@ -334,7 +348,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
                   locating={locating}
                   placeLabel={placeAnchor?.label ?? filters.region}
                   onClearPlace={handleClearPlace}
-                  resultCount={filtered.length}
+                  resultCount={matched.length}
                   coverage={coverage}
                 />
               </div>
@@ -349,7 +363,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
               <div className="flex items-baseline justify-between gap-3 px-5 pb-1 pt-2">
                 <h2 className="text-[21px] font-bold">{listTitle}</h2>
                 <span className="shrink-0 text-sm text-muted">
-                  {t('resultsCount', { count: filtered.length })}
+                  {t('resultsCount', { count: matched.length })}
                 </span>
               </div>
               {searching && (
@@ -368,6 +382,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
                 locale={locale}
                 showDistance={(nearActive && userLocation != null) || placeAnchor != null}
                 crowdLevels={crowdLevels}
+                separateUnknownCrowd={crowdFilterOn}
               />
               {/* Naslovnica nema klasičan footer → pravne poveznice i ODbL idu na kraj popisa. */}
               <SiteFooter variant="compact" />
@@ -410,7 +425,7 @@ export default function BeachExplorer({ beaches, locale }: BeachExplorerProps) {
         }`}
       >
         <MapView
-          beaches={filtered}
+          beaches={matched}
           crowdLevels={crowdLevels}
           selectedId={selectedKind === 'beach' ? selectedId : null}
           onSelect={handleSelect}

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { supabaseAdmin } from '@/lib/supabaseAdmin';
 
 // Health-check za vanjski nadzor (UptimeRobot) i keep-alive.
 // Namjerno dodiruje bazu: Vercel može biti živ dok je Supabase pauziran,
@@ -21,6 +22,13 @@ export async function GET() {
     // Poruka iz baze se NE prosljeđuje van (može otkriti shemu).
     console.error('[health] Supabase upit pao:', error.message);
     return NextResponse.json({ ok: false, db: false, ts }, { status: 503 });
+  }
+
+  // Keep-alive ovo pinga dva puta dnevno, pa ujedno provodi rok čuvanja oznake uređaja
+  // (30 dana, 0015). Ponovljeni pozivi ne rade ništa, a kvar ne ruši health-check.
+  if (supabaseAdmin) {
+    const { error: purgeError } = await supabaseAdmin.rpc('purge_crowd_devices');
+    if (purgeError) console.error('[health] purge_crowd_devices:', purgeError.message);
   }
 
   return NextResponse.json(

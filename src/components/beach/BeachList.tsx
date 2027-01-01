@@ -16,6 +16,8 @@ interface BeachListProps {
   locale: string;
   showDistance: boolean;
   crowdLevels: Record<string, CrowdLevel>;
+  /** Popis je poredan tako da su plaže bez svježe prijave gužve na kraju → ubaci razdjelnik. */
+  separateUnknownCrowd?: boolean;
 }
 
 const CROWD_TEXT: Record<CrowdLevel, string> = {
@@ -31,6 +33,7 @@ export default function BeachList({
   locale,
   showDistance,
   crowdLevels,
+  separateUnknownCrowd = false,
 }: BeachListProps) {
   const t = useTranslations('Map');
   const tSurface = useTranslations('Surface');
@@ -41,13 +44,20 @@ export default function BeachList({
     return <p className="px-5 py-8 text-muted">{t('noResults')}</p>;
   }
 
+  const firstUnknown = separateUnknownCrowd ? beaches.findIndex((b) => !crowdLevels[b.id]) : -1;
+
   return (
     <ul>
-      {beaches.map((b) => {
+      {beaches.map((b, i) => {
         const crowd = crowdLevels[b.id];
         return (
           // 800+ redaka: preglednik preskače crtanje onih izvan zaslona.
           <li key={b.id} className="[contain-intrinsic-size:auto_112px] [content-visibility:auto]">
+            {i === firstUnknown && (
+              <p className="bg-sea-50 px-5 py-2.5 text-sm font-semibold">
+                {tCrowd('unknownGroup', { count: beaches.length - firstUnknown })}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => onSelect(b.id)}
@@ -68,8 +78,10 @@ export default function BeachList({
                 <span
                   aria-hidden
                   data-surface={b.surfaceType}
-                  className="surface-tile size-22 rounded-[14px]"
-                />
+                  className="surface-tile grid size-22 place-items-center rounded-[14px] text-sea-400"
+                >
+                  {!b.surfaceType && <Icon name="wave" size={32} />}
+                </span>
               )}
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex items-start justify-between gap-2">

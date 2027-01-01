@@ -66,6 +66,7 @@ scripts in [`scripts/`](scripts) — re-running a seed never duplicates rows.
 | `0008_sea_latest.sql` | Latest official IZOR assessment per beach, denormalised into the geo view so the map renders in one query |
 | `0009_submissions.sql`, `0011_submission_rating.sql` | User submissions with moderation state |
 | `0012_rate_limits.sql` | Rate limiting for public API routes, enforced in the database |
+| `0014_beach_places.sql` | Nearest café, restaurant, toilet and shower per beach, plus cover photos for the list |
 
 ## Testing & QA
 
@@ -96,7 +97,7 @@ npm run dev                    # http://localhost:3000
 ```
 
 Apply `supabase/migrations/*.sql` in order, then seed with the scripts in `scripts/`
-(`seed-beaches`, `seed-amenities`, `seed-parking`, `fetch-izor`, `seed-sea-quality`).
+(`seed-beaches`, `seed-amenities`, `seed-parking`, `seed-places`, `fetch-izor`, `seed-sea-quality`).
 Open-Meteo's marine and forecast APIs need no key.
 
 ## Project status

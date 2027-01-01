@@ -9,7 +9,7 @@ export const CONTROLLER_NAME = 'Antonio Bubnić';
 export const CONTROLLER_ADDRESS = 'Zagreb, Hrvatska';
 
 /** Datum zadnje izmjene pravnih stranica (ISO). Prikazuje se lokalizirano. */
-export const LEGAL_UPDATED = '2026-08-05';
+export const LEGAL_UPDATED = '2027-01-01';
 
 /** ODbL atribucija — obveza licence pod kojom su OSM podaci. */
 export const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';

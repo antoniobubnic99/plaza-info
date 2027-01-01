@@ -30,7 +30,7 @@ export const SEA_ASSESSMENTS: SeaAssessment[] = [
   'unsatisfactory',
 ];
 
-// Filtrabilne razine gužve (zadnja crowdsourced prijava, RPC latest_crowd_levels).
+// Filtrabilne razine gužve (izračun iz prijava, RPC crowd_now).
 export const CROWD_LEVELS: CrowdLevel[] = ['empty', 'moderate', 'packed'];
 
 // Boje gužve — usklađene s tokenima --color-crowd-* u globals.css.

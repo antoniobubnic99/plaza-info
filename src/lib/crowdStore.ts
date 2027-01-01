@@ -1,30 +1,39 @@
 'use client';
 
-// PlažaInfo — jedan izvor živih razina gužve za cijeli klijent.
+// PlažaInfo — jedan izvor žive gužve za cijeli klijent.
 //
-// Prije: karta (BeachExplorer) i otvoreni panel (BeachDetailPanel) imali su svaki
-// svoj `setInterval(60s)` nad istim RPC-om `latest_crowd_levels` — otvoren panel je
-// značio dva identična zahtjeva u minuti po korisniku. Ovdje je jedan interval koji
-// živi dok postoji barem jedan pretplatnik, pa broj zahtjeva ne ovisi o broju
-// komponenti koje gužvu prikazuju.
+// Karta, popis i otvoreni panel čitaju isti snimak; jedan interval živi dok postoji
+// barem jedan pretplatnik, pa broj zahtjeva ne ovisi o broju komponenti.
 
 import { useSyncExternalStore } from 'react';
 import type { CrowdLevel } from './beaches';
-import { getLatestCrowdLevels } from './queries';
+import { getCrowdNow, type CrowdReportSummary } from './queries';
 
 const REFRESH_MS = 60_000;
+/** Isti prozor kao `crowd_now` (0015) — bitno kad dohvat ne uspijeva pa stanje stari lokalno. */
+const WINDOW_MINUTES = 120;
 
 export type CrowdLevels = Readonly<Record<string, CrowdLevel>>;
 
+export interface CrowdInfo extends CrowdReportSummary {
+  /** Starost zadnje prijave u minutama, osvježava se svakim ciklusom. */
+  minutesAgo: number;
+}
+
 type Listener = () => void;
+type Infos = Readonly<Record<string, CrowdInfo>>;
 
-/** Stabilna prazna referenca — snapshot na serveru i prije prvog dohvata. */
-const EMPTY: CrowdLevels = Object.freeze({});
+/** Stabilne prazne reference — snapshot na serveru i prije prvog dohvata. */
+const EMPTY_LEVELS: CrowdLevels = Object.freeze({});
+const EMPTY_INFOS: Infos = Object.freeze({});
 
-let snapshot: CrowdLevels = EMPTY;
+let raw: Record<string, CrowdReportSummary> = {};
+let infos: Infos = EMPTY_INFOS;
+let levels: CrowdLevels = EMPTY_LEVELS;
 const listeners = new Set<Listener>();
 let timer: number | null = null;
 let inFlight = false;
+let reloadQueued = false;
 
 /** Jednake mape ne smiju stvoriti novu referencu — inače svi markeri re-renderiraju svakih 60 s. */
 function isSame(a: CrowdLevels, b: CrowdLevels): boolean {
@@ -33,22 +42,46 @@ function isSame(a: CrowdLevels, b: CrowdLevels): boolean {
   return aKeys.every((k) => a[k] === b[k]);
 }
 
-function publish(next: CrowdLevels) {
-  if (isSame(snapshot, next)) return;
-  snapshot = next;
+function publish() {
+  const now = Date.now();
+  const nextInfos: Record<string, CrowdInfo> = {};
+  const nextLevels: Record<string, CrowdLevel> = {};
+  for (const [id, r] of Object.entries(raw)) {
+    const age = Math.floor((now - new Date(r.lastReportedAt).getTime()) / 60_000);
+    if (age >= WINDOW_MINUTES) continue;
+    const prev = infos[id];
+    const next: CrowdInfo = { ...r, minutesAgo: Math.max(0, age) };
+    const unchanged =
+      prev &&
+      prev.level === next.level &&
+      prev.reporters === next.reporters &&
+      prev.onSiteReporters === next.onSiteReporters &&
+      prev.minutesAgo === next.minutesAgo;
+    nextInfos[id] = unchanged ? prev : next;
+    nextLevels[id] = r.level;
+  }
+  infos = nextInfos;
+  if (!isSame(levels, nextLevels)) levels = nextLevels;
   for (const notify of listeners) notify();
 }
 
 function load() {
   if (inFlight) return; // spor odgovor ne smije nagomilati zahtjeve
   inFlight = true;
-  getLatestCrowdLevels()
-    .then(publish)
+  getCrowdNow()
+    .then((next) => {
+      raw = next;
+    })
     .catch(() => {
-      /* prolazni kvar mreže → zadrži zadnje poznato stanje do idućeg ciklusa */
+      /* prolazni kvar → zadrži zadnje poznato stanje; publish() mu samo ažurira starost */
     })
     .finally(() => {
       inFlight = false;
+      publish();
+      if (reloadQueued) {
+        reloadQueued = false;
+        load();
+      }
     });
 }
 
@@ -67,22 +100,29 @@ function subscribe(listener: Listener): () => void {
   };
 }
 
-/**
- * Žive razine gužve po plaži. Prvi pretplatnik pokreće dohvat i interval, zadnji ga gasi;
- * pretplatnici koji se priključe kasnije odmah dobiju zadnji poznati snimak (bez novog zahtjeva).
- */
+/** Žive razine gužve po plaži (boje markera, popis, filter). */
 export function useCrowdLevels(): CrowdLevels {
   return useSyncExternalStore(
     subscribe,
-    () => snapshot,
-    () => EMPTY,
+    () => levels,
+    () => EMPTY_LEVELS,
+  );
+}
+
+/** Razina, broj prijava i starost za jednu plažu; null = nema svježe prijave. */
+export function useCrowdInfo(beachId: string): CrowdInfo | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => infos[beachId] ?? null,
+    () => null,
   );
 }
 
 /**
- * Optimistični upis nakon uspješne prijave gužve — marker na karti i panel se
- * osvježe odmah, bez čekanja idućeg ciklusa. Idući dohvat vraća serversku istinu.
+ * Dohvati odmah (nakon vlastite prijave). Stanje računa baza iz svih prijava, pa se
+ * vlastiti klik ne upisuje lokalno kao da je jedini.
  */
-export function setLocalCrowdLevel(beachId: string, level: CrowdLevel): void {
-  publish({ ...snapshot, [beachId]: level });
+export function refreshCrowd(): void {
+  if (inFlight) reloadQueued = true; // zahtjev u tijeku možda ne sadrži novu prijavu
+  else load();
 }
